@@ -489,6 +489,23 @@ public class W {
         } catch (Exception e) { android.util.Log.w("port.W", "no hd label " + id, e); }
         return android.graphics.BitmapFactory.decodeResource(r, id);
     }
+    // The long-press "Add to Home screen" menu was the Android 2 dialog (black title band, forced white list):
+    // a dark panel with an orange frame, orange title and items, like the rest of the launcher.
+    static final int MENU_OR = 0xffff9b18;
+    public static android.app.AlertDialog.Builder menuTitle(android.app.AlertDialog.Builder b, CharSequence s) {
+        android.content.Context c = b.getContext(); float d = c.getResources().getDisplayMetrics().density;
+        android.widget.TextView t = new android.widget.TextView(c);
+        t.setText(s); t.setTextColor(MENU_OR); t.setTextSize(20); t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setPadding((int) (20 * d), (int) (16 * d), (int) (20 * d), (int) (10 * d));
+        return b.setCustomTitle(t);
+    }
+    public static void menu(android.app.AlertDialog a) {
+        float d = a.getContext().getResources().getDisplayMetrics().density;
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setColor(0xf2140a04); g.setStroke(Math.max(2, (int) (2 * d)), 0xfff65f08);
+        if (a.getWindow() != null) a.getWindow().setBackgroundDrawable(g);
+    }
+    public static void menuItem(android.widget.TextView t) { t.setTextColor(MENU_OR); }
     public static void mip() {
         for (int i = 0; i < 8 && GLES20.glGetError() != 0; i++) { }   // a stale error must not read as this one failing
         GLES20.glGenerateMipmap(GLES20.GL_TEXTURE_2D);

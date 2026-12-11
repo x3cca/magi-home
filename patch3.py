@@ -376,6 +376,15 @@ s.sub('    add-int/2addr v0, v4\n','    invoke-static {v4, v0}, Lport/W;->spin(I
 s.sub('.method private a(IZ)V','.method public final a(IZ)V'); s.t=re.sub(r'invoke-direct (\{[^}]*\}, '+re.escape(N+'selector/ScreenSelector;->a(IZ)V')+')',r'invoke-virtual \1',s.t)
 s.save()
 si=F('selector/i'); si.sub('    invoke-virtual {v0, v1}, %sselector/ScreenSelector;->a(I)V\n'%N,'    invoke-static {v0, v1}, Lport/W;->land(%sselector/ScreenSelector;I)V\n'%N); si.save()
+# the long-press add menu: dark, in the launcher's colours (W.menu*)
+k=F('ak')
+k.sub('    invoke-direct {v0, v1}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V\n','    const/4 v2, 0x4\n\n    invoke-direct {v0, v1, v2}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;I)V\n',within='.method final a()Landroid/app/Dialog;')   # THEME_DEVICE_DEFAULT_DARK
+k.sub('    invoke-virtual {v0, v1}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;\n','    invoke-static {v0, v1}, Lport/W;->menuTitle(Landroid/app/AlertDialog$Builder;Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;\n',within='.method final a()Landroid/app/Dialog;')
+k.sub('    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->create()Landroid/app/AlertDialog;\n\n    move-result-object v0\n','    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->create()Landroid/app/AlertDialog;\n\n    move-result-object v0\n\n    invoke-static {v0}, Lport/W;->menu(Landroid/app/AlertDialog;)V\n',within='.method final a()Landroid/app/Dialog;')
+k.save()
+k=F('c')
+k.sub('    check-cast v1, Landroid/widget/TextView;\n\n    invoke-virtual {v1, v0}, Landroid/view/View;->setTag','    check-cast v1, Landroid/widget/TextView;\n\n    invoke-static {v1}, Lport/W;->menuItem(Landroid/widget/TextView;)V\n\n    invoke-virtual {v1, v0}, Landroid/view/View;->setTag')
+k.save()
 q=F('selector/a/d'); q.t=re.sub(r'(Landroid/opengl/GLES20;->glDeleteTextures\(I\[II\)V\n)(\s+:cond_17\n)',r'\1\n    invoke-virtual {v0}, Ljp/co/evangelion/nervhome/a/c;->b()Z\n\n    move-result v4\n\2',q.t,count=1); assert 'move-result v4\n\n    :cond_17' in q.t
 q.sub('    invoke-static {p2}, '+N+'a/f;->a(Landroid/graphics/Bitmap;)'+N+'a/f;\n\n    move-result-object v1\n','    invoke-static {p2}, '+N+'a/f;->a(Landroid/graphics/Bitmap;)'+N+'a/f;\n\n    move-result-object v1\n\n    invoke-static {}, Lport/W;->mip()V\n');
 # the wheel's sonar rings and wireframe globe: 2048 px art from res/raw (vec/globe.py), mipmapped so it stays smooth far and near
