@@ -10,6 +10,10 @@ MIDY={'page_back':((.1,.35),(.46,.74),(.86,.95))}
 ROW={'res/layout/dialog_alarm_snooze.xml','res/layout/dialog_alarm_volume.xml'}
 # ...and whose rows were too tall for the frame drawn round them: the frame pieces' 5dp margins become GAP dp
 TIGHT=ROW|{'res/layout/dialog_alarm_repeat.xml'}; GAP=2
+# id -> {margin attribute: dp}. The repeat dialog's frame is a fixed-size picture (centerInside) with an inner box for the
+# day rows and room for the buttons below it; the rows stretched wider than that box and the buttons sat on its bottom
+# line. Narrow the column (rows ~245dp in a 257dp box) and push the buttons below the box (the column stays centred).
+DIM={'res/layout/dialog_alarm_repeat.xml':{0x7f07001c:{0x010100f7:66,0x010100f9:66},0x7f070018:{0x010100f8:56}}}
 # panels that size themselves by their picture -> fill the row
 FILL={0x7f0200a4,0x7f020056,0x7f020102,0x7f0200f9}
 # picture -> the part (of its width) that may stretch
@@ -33,6 +37,8 @@ def layout(d,fn=''):
             if fn in TIGHT and s and struct.unpack_from('<I',d,s+16)[0] in (0x7f0200a1,0x7f0200a2,0x7f0200a3):
                 for m in (0x010100f8,0x010100fa):   # layout_marginTop, layout_marginBottom
                     if at.get(m) and d[at[m]+15]==5: struct.pack_into('<I',d,at[m]+16,(GAP*128<<8)|0x11)
+            for m,v in (DIM.get(fn,{}).get(struct.unpack_from('<I',d,i+16)[0],{}).items() if i else ()):
+                assert at.get(m) and d[at[m]+15]==5,(fn,hex(m)); struct.pack_into('<I',d,at[m]+16,(v*128<<8)|0x11)
             if h and i and struct.unpack_from('<i',d,h+16)[0]==-2 and struct.unpack_from('<I',d,i+16)[0] in HIGH.get(fn,()): struct.pack_into('<i',d,h+16,-1)
             if w and struct.unpack_from('<i',d,w+16)[0]==-2 and (s and struct.unpack_from('<I',d,s+16)[0] in FILL or i and struct.unpack_from('<I',d,i+16)[0] in WIDE.get(fn,())): struct.pack_into('<i',d,w+16,-1)
         p+=sz
