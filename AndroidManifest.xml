@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="jp.co.evangelion.nervhome" android:versionCode="34" android:versionName="1.0" android:installLocation="internalOnly">
+<uses-sdk android:minSdkVersion="24" android:targetSdkVersion="28"/>
+<uses-feature android:glEsVersion="0x20000"/>
+<uses-permission android:name="android.permission.CALL_PHONE"/>
+<uses-permission android:name="android.permission.EXPAND_STATUS_BAR"/>
+<uses-permission android:name="android.permission.SET_WALLPAPER"/>
+<uses-permission android:name="android.permission.SET_WALLPAPER_HINTS"/>
+<uses-permission android:name="android.permission.VIBRATE"/>
+<uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
+<application android:label="@0x7f08000c" android:icon="@android:drawable/sym_def_app_icon" android:name=".LauncherApplication" android:debuggable="false" android:allowBackup="false">
+<activity android:theme="@android:style/Theme" android:name=".Launcher" android:clearTaskOnLaunch="true" android:stateNotNeeded="true" android:launchMode="singleTask" android:windowSoftInputMode="stateHidden" android:exported="true">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
+</activity>
+<activity android:theme="@android:style/Theme.Dialog" android:label="@0x7f0800df" android:name=".CustomShirtcutActivity" android:exported="false"/>
+<receiver android:name=".InstallShortcutReceiver" android:exported="false"/>
+<receiver android:name=".UninstallShortcutReceiver" android:exported="false"/>
+<provider android:name=".LauncherProvider" android:authorities="jp.co.evangelion.nervhome.settings" android:exported="false"/>
+<activity android:label="@0x7f080117" android:name=".icons.DefaultIcons" android:exported="false"/>
+<activity android:label="@0x7f080118" android:name=".LicenseActivity" android:exported="false"/>
+<service android:name="port.Ears" android:label="NERV music widget" android:exported="true" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"><intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter><meta-data android:name="android.service.notification.disabled_filter_types" android:value="conversations,alerting"/></service>
+</application>
+</manifest>

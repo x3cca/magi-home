@@ -1,0 +1,434 @@
+#1
+R [[CLASS]] [[YOU]], this is a test message. If you can read it, please send me a reply.
+S [[GREETING]], Lt. Ibuki.
+R Your message came through.
+R If anything comes up, feel free to message me any time.
+S I'm still getting used to this... but I look forward to working with you.
+R Likewise! I look forward to it.
+S These messages can't leak outside, can they?
+R All communications are managed by the MAGI, so nothing can get out.
+S I see.
+R Even outside HQ, we're connected over a secured line.
+S Got it. So where are you now, Lt. Ibuki?
+R I'm in the 2nd Command Center, doing a routine inspection.
+S Sorry, did I catch you at work?
+R It's fine. Nothing unusual in today's inspection either.
+S That's good to hear.
+R But you know, the chairs in this command center are a little rough.
+S So I've heard.
+R It's a facility we don't normally use, so it can't be helped... but I do notice it whenever I sit down.
+S You're particular about chairs, Lt. Ibuki.
+R I just work better in a chair I'm used to.
+S True, a good chair is important.
+R The inspection's done, so I'm on the move. I'll be offline for about 3 hours.
+S Good work today.
+#2
+S [[GREETING]], is now a good time?
+R I'm sorry, we're in the middle of an activation test...
+S Sorry to bother you when you're busy.
+R It looks like it'll go past midnight, so I don't think I'll be able to reply.
+R Talk to you later.
+#3
+S Hard at work? Are you still on duty, Lt. Ibuki?
+R Sorry about earlier. I'm still going over the test data.
+S Still on duty? You always work so late.
+R Akagi-senpai is here too, so I can't complain.
+S Well, I'm at work myself... Let's both hang in there.
+R Ah... yes. You're very kind, [[CLASS]] [[YOU]].
+S Not really. Anyway, talk to you later.
+R I'll do my best. See you.
+#4
+S Good evening.
+R Good evening. Are you still up, [[CLASS]] [[YOU]]?
+S I'm usually awake around now.
+R That's a surprise. I had you down as someone who goes to bed early, [[CLASS]] [[YOU]].
+S Sometimes I do, so you're not entirely wrong.
+R It's about time I went to bed myself...
+S Oh, good night then. Until next time.
+R Yes. Good night, [[CLASS]] [[YOU]].
+#5
+S [[GREETING]], Lt. Ibuki.
+R [[GREETING]]. Did something happen?
+S No, nothing in particular...
+R I see. I'm a little busy today, so I might not reply until tomorrow.
+S Understood.
+#6
+R I'm sorry about [[DATEPREFIX]]. We ran into a bit of trouble.
+S Thanks for your hard work. Sounds like it was rough.
+R We found a fatal fault in <REDACTED>...
+S Redacted?
+R Ah... pardon me. The MAGI remove certain classified information at their own discretion.
+S Oh, I see.
+R It's not as though somebody is reading along, but this is the organization's equipment, so it can't be helped.
+S Yeah, I suppose so.
+R There are penalties for writing about restricted information, so please be careful.
+S Understood. I'll watch what I say.
+R Oh, I'm being called, so I'm going offline. I should be back in about 30 minutes.
+#7
+S How are you doing?
+R I'm off to Test Site 2 to try out a new system with Akagi-senpai.
+S Ah, that one...
+R Looks like another late night for me.
+S I see. That sounds tough.
+R Work isn't a hardship to me. If anything, it's a comfort to be needed.
+S I'd tell you not to push yourself, but I guess that's not an option... Good luck, Lt. Ibuki.
+R Thank you. You do your best too, [[CLASS]] [[YOU]].
+S I will.
+R Promise?
+S Uh, promise... yes.
+R Well then, I'm off.
+R Oh, I might not be able to get in touch again today.
+S Understood. I'll be waiting.
+#8
+S Lt. Ibuki, what do you do on your days off?
+R Is this a personal question? Mostly I stay home and read or program.
+S Programming, wow. What sort of programs do you write?
+R Pre-production for systems we're about to test, that sort of thing. It's basically work.
+S You get a lot done when nobody's interrupting you.
+R That's right. I get plenty done.
+S So you don't go out much?
+R I do go shopping sometimes, but I'm usually so busy that I'd rather take it easy at home on my days off.
+R I'm off to a routine inspection, so I'll be offline for 30 minutes or so. Maybe a bit longer.
+#9
+R Come to think of it, [[CLASS]] [[YOU]], you've been at NERV longer than I have, haven't you?
+S I guess I have. Only by a little, though.
+R Then maybe I should be calling you senpai...
+S Either's fine. Whatever feels natural to you, Lt. Ibuki.
+R Then senpai it is. I have a lot of senpai around me, so I'm used to it, and to tell the truth I don't much like calling people by rank. I look forward to working with you, [[YOU]]-senpai.
+S Same here. By the way, what does Dr. Akagi call you?
+R Akagi-senpai calls me "Maya".
+S Of course she does. It's like a master and apprentice, above and beyond the chain of command.
+R Master and apprentice... Well, that's really what we are.
+S Then can I call you Maya-chan?
+R That's a little familiar, don't you think?
+S Is that a no?
+R I'm kidding. It's no problem, [[YOU]]-senpai.
+S Phew. All right then, here's to us, Maya-chan.
+R Yes!
+R I have a meeting now, so I'll be offline for a while.
+#10
+S Hey there.
+R Hello, [[YOU]]-senpai. Good work today.
+S I think I'm getting the hang of this terminal.
+R It's handy once you're used to it, isn't it?
+S It bothers me that our conversations are recorded, though.
+R It's HQ equipment, so it can't be helped. Oh, there's voice calling too!
+S Really?
+R [Transmitting voice call code]
+S [Voice call code received]
+R Call that code and you'll be connected straight to me.
+S I'll try it next time I need something.
+R I can't pick up much when I'm busy, but I'll be waiting.
+R I'll message you again tomorrow. Bye for now.
+#11
+S Maya-chan, are you there?
+R Yes, I'm here.
+S I couldn't get up this morning and was very nearly late.
+R Actually, I've prepared an alarm for you, senpai.
+S An alarm?
+R Yes. It's a wonderful file that lets you wake up to my voice.
+S O-oh, really... I'd be happy to have you wake me up, but is it that easy to do?
+R It's ready to use as soon as I send you the file.
+S Well, that's convenient.
+R [Transmitting alarm voice]
+S [Alarm voice received]
+R Did you get it?
+S Yep. Got it.
+R Set the voice I just sent you on the alarm screen, and I'll let you know when it's time.
+S Thank you. That's a huge help.
+R Please use it so you won't be late.
+S I'll give it a try.
+R I'd be happy if it made you feel I was close by every day.
+S R-right. I'll try it.
+R I'll be in touch, so make sure you've had a good look at it by then.
+#12
+S I had a look at the alarm.
+R What did you think?
+S It's got a good sense of tension.
+R I'm glad you like it, [[YOU]]-senpai.
+S Thanks. It's a big help.
+#13
+S [[GREETING]].
+R [[GREETING]], [[CLASS]] [[YOU]]. By the way, aren't you going to change your icon?
+S My icon?
+R You can have any icon you like shown next to your messages.
+S Is that so? How do I do it?
+R Go to Setting and press the button to change your profile photo. You can use any photo on your device.
+S I'll take a look.
+R Make sure you register one!
+#14
+R Oh, you changed your icon!
+S What do you think?
+R I like it. It's very you, [[CLASS]] [[YOU]].
+R I'll change mine too.
+R [Lt. Maya Ibuki's icon has been changed]
+R How does it look?
+S I think it's cute.
+R Having icons makes it feel friendlier, doesn't it?
+R Now I'm looking forward to your next message. Bye for now!
+#15
+S [[GREETING]]. How's it going?
+R Today I'm upgrading the analysis program for the simulation plugs.
+S Sounds like hard work.
+R Not really. I like programming.
+S Is what you're doing difficult?
+R Technically there's nothing hard about it, but an ordinary design isn't enough when you're after speed.
+S I see.
+R I really am... no match for Akagi-senpai.
+R I'm sorry. I need to concentrate for a bit, so I'll be offline for a few hours.
+#16
+S What's the pilot of Unit-01 like?
+R You mean Shinji? I'd heard he was the Commander's son, so... at first I expected a slightly scary kid.
+R These days he's very dependable.
+S Huh.
+R He's a sensitive boy, though. He follows orders meekly... but you can tell from his attitude that it isn't his own will.
+S An important job, saving mankind... but at that age, it must be hard just to accept that it's real.
+R There's still so much about the Evas we don't know. And we're putting flesh-and-blood children inside them to fight.
+S All we can do is count on them.
+R If I were in those kids' place... I don't think I could do it.
+R Oh, I'm sorry. I'm going offline now for <REDACTED>. I may not be able to contact you again today.
+#17
+S [[GREETING]].
+R Good work today, [[YOU]]-senpai.
+S By the way, where do you usually get your meals?
+R Mostly the convenience store at HQ.
+S Ah, that one.
+R I especially like the fried chicken by the register.
+S I wouldn't have guessed. The five-piece one, right?
+R I see it and can't help myself. Today I went and bought the cheese flavor.
+S Now you're making me want some...
+R Want one? I can spare just one.
+S Huh? How?
+R [Initiating physical transfer...]
+S Fried chicken, by transmission... I had no idea NERV's science had come this far.
+R I'm joking. I'm going back to work. Please buy your chicken at a convenience store near you.
+R Oh, sorry. My terminal's about to run out of battery. I'll be in touch.
+#18
+S Sorry for calling you during battle stations the other day.
+R That gave me a start! I'm the one who should apologize for not answering.
+S You really are cool when you're on the job, Maya-chan.
+R I'm flattered, but I'm being serious here.
+S Sorry, sorry. What's it like in the command room during an operation?
+R It's tense, of course.
+R Nobody knows how to fight an Angel, and the lives of all mankind depend on it.
+S NERV, mankind's last bastion, and on the very front line of its mission fights one Lt. Ibuki...
+R What's this all of a sudden?
+S Next time you're in battle, you need not take my call, ma'am!
+R ...I'll do that.
+R The routine inspection just finished, so I'm on the move. Talk to you later.
+#19
+S Still at work?
+R Yes. I'm writing up the MAGI's regular checkup.
+S That sounds tough.
+R The MAGI here are the heart of all of NERV, after all.
+S MAGI inspections, running operations... Aren't you at the heart of NERV too, Maya-chan?
+R Ah, I suppose. Today I tuned part of the simulation system.
+S Tuned it?
+R Simply put, I sped it up.
+R When each step gets faster, the whole thing takes less time.
+S If only work ended sooner too.
+R That sort of tuning might be a little difficult.
+R I want to concentrate on this report, so I'll go offline.
+S Sorry. Good luck with it.
+#20
+S [[GREETING]].
+R Good work today, [[YOU]]-senpai.
+S You seem busy lately. Are you doing okay?
+R It's not that bad.
+S Good to hear. I'm doing fine over here.
+R Oh, that's right, I've put some flowers on my desk.
+S That's unusual. Are you the type to do that?
+R I'm not, normally, but the other day there was a cute cat ornament on Akagi-senpai's desk.
+S Ah, so that's why.
+R It's rather nice having something cute on your desk.
+R Why don't you try it too, senpai?
+S I don't want anything that's a hassle to look after.
+R You're the lazy type, aren't you?
+S Basically, yes.
+R Soothe your heart and work goes smoothly too. Well, back to work for me.
+S Good luck.
+#21
+S Maya-chan, listen to this.
+R Yes, what is it?
+S Do the MAGI keep the terminal gate logs?
+R It isn't the MAGI that record them, but who comes and goes, and when, is always logged.
+R We record video too.
+S Y-you do, huh.
+R Is something wrong?
+S I was late by a hair today... and wondered if something could be done about it.
+R Falsifying records is punished far more harshly than being late. If you're all right with that, there is a way.
+S On second thought, never mind.
+R That's the wise choice. And do use your alarm!
+R Oh, I'm being called. I'll be in touch.
+#22
+S Hey, Maya-chan.
+R What is it?
+S Why is cleaning your room such a pain?
+R I like cleaning. I get home late, so I can't do it every day.
+S And the vacuum's so loud.
+R Try doing it when you're up early. It's soothing to come home to a nice clean room.
+S When I'm up early I go back to sleep, so that sounds tricky.
+R You shouldn't go back to sleep after managing to get up early!
+S You're right, but the covers won't let go of me.
+R Well, I do it too sometimes.
+R I'm going out to buy some food. I'll be away from my desk for a while.
+#23
+S [[GREETING]], Maya-chan.
+R [[GREETING]], [[YOU]]-senpai.
+S I think I've gotten pretty used to this message system.
+R I'm glad to hear it.
+R Give me a call once in a while, too.
+S I don't know, it's kind of embarrassing.
+R There's no need to be embarrassed. It's work, after all.
+S Work...
+R I'm kidding. I'd be happy if you called even without a reason.
+S Would it be okay to call now?
+R I'm sorry. My terminal's battery is about to d...
+#24
+S Maya-chan, I have a question.
+R Yes?
+S Do you have any pets at home?
+R I'd like one, but I don't have any right now.
+S Cat person? Dog person?
+R I'm... a cat person, I think.
+S Cats are so cute. Especially how selfish they are.
+R Maybe I just like being led around.
+S Really?
+R Who knows? I think it'd be fun to have a cute kitty at home.
+R I'm off to buy some food. I'll be in touch.
+#25
+S Welcome back from your business trip.
+R Thank you. Visiting a branch reminds me how impressive HQ is.
+S Matsushiro this time?
+R Yes. I attended the verification of the MAGI backup.
+S Sounds like a tough job.
+R The MAGI there are the first copy of HQ's originals.
+R Now and then we have to go on site and confirm they're running normally.
+S When crisis comes for mankind, MAGI-02 can make the same judgments as NERV HQ itself...
+R Yes.
+S And entrusted with its operation is one beautiful girl: Lt. Maya Ibuki.
+R What are you after? I only bought souvenirs for myself, you know.
+S Too bad.
+R Next time I go, I'll at least take some photos.
+R It looks like I'll be busy from here on today, so I may be slow to reply.
+#26
+S Working hard?
+R I'm pretty much always working hard.
+S Right, of course. How are the MAGI?
+R Doing well.
+S Glad to hear it. You know all about both the Evas and the MAGI, don't you, Maya-chan?
+R Melchior-1, Balthasar-2, and Casper-3.
+R A computer where three different minds confer to reach the best judgment...
+R The MAGI are like people, really.
+R Our job is to ask them to do work, in the form of programs.
+S Dr. Akagi's amazing, but I think you're quite something for keeping up with her.
+R You think so? I can't really tell, but thank you.
+R I'm heading out now. Talk to you later.
+S Take care!
+#27
+S I don't really need anything, but...
+R Then listen to this, senpai!
+S What happened?
+R The other day, I got a little potted plant for my home.
+S You did say the flowers on your desk were soothing.
+R When I got home yesterday, it had withered...
+S That's a shame.
+R At times like that I get down and think, ah, I'm just no good.
+S You've got a busy job. It can't be helped.
+R Hearing you say so is a real comfort, [[YOU]]-senpai. Thank you.
+R I'm going out for a bit, so I'll be offline for about 30 minutes.
+R I'm sorry. I might not be able to reply until tomorrow.
+S Understood.
+#28
+S You take the train to work, right? Do you always have to stand?
+R Nearly always. Sometimes I get a seat when I work weekends.
+S Must be rough doing that every day.
+R It's not a very long ride, so it's not that bad.
+S I see.
+R The agency decides where its staff live, so it can't be helped.
+R Oh, I'm sorry. Akagi-senpai is calling for me. I'll be in touch.
+#29
+S Maya-chan, what do you think of the NERV uniform?
+R I like it. It's a snug fit, and something so crisp puts me in the mood to work.
+S The berets Security wears are nice.
+R You think so? I'm not entirely comfortable with things that look military.
+S Ah, okay.
+R Well, we may be protecting mankind, but we're organized just like an army. It can't be helped.
+R I'm off on my rounds of HQ, so I'll be in touch.
+S Okay.
+#30
+S Good work today, Maya-chan.
+R Good work today, [[YOU]]-senpai.
+R We've sent each other a lot of messages, haven't we?
+S Now that you mention it, yeah.
+R I'll be busy with <REDACTED> starting today, so I may not be able to reply much.
+S I see. I'll miss you.
+R Well, it's not as if I'm going away. Message me any time.
+S Thank you. Good luck with work, then.
+R Yes. You do your best too, [[YOU]]-senpai.
+#31
+S [[GREETING]], Maya-chan.
+R [[GREETING]], [[YOU]]-senpai. Let's do our best again today!
+#32
+S [[GREETING]].
+R [[GREETING]], [[YOU]]-senpai!
+#33
+S It's morning. Are you up?
+R Huh, is it that late already!?
+#34
+S [[GREETING]], Lt. Ibuki.
+R [[GREETING]], [[CLASS]] [[YOU]]. You're on duty bright and early.
+#35
+S Maya-chan, I'm still sleepy...
+R Why not wash your face with cold water?
+#36
+S Good morning!!
+R Senpai, you're lively for this hour! I'm not a morning person, so I envy you.
+#37
+S Isn't it a lovely morning?
+R I stayed up late last night, so I'm sleepy...
+#38
+S [[GREETING]], Maya-chan.
+R [[GREETING]], [[YOU]]-senpai. Let's do our best again today!
+#39
+S Maya-chan, are you there?
+R I'm sorry... I've got my hands full right now.
+#40
+S [[GREETING]], Maya-chan.
+R Good work, [[YOU]]-senpai! Thank you for messaging me today too.
+#41
+S How are you, Maya-chan?
+R I've been a little busy lately... I wish I could go out somewhere for fun once in a while.
+#42
+S [[GREETING]].
+R The lab's so hectic today that I haven't had lunch yet. But I'll hang in there!
+#43
+S Busy?
+R The MAGI's regular checkup is coming soon, so I'm doing nothing but preparing for it.
+#44
+S [[GREETING]]. In the lab again today?
+R Yes. I'm in the lab checking the MAGI all day again.
+#45
+S [[GREETING]].
+R [[GREETING]], [[YOU]]-senpai. You've worked hard again today.
+#46
+S [[GREETING]].
+R It's already late. I have an early start tomorrow, so I'll turn in first. Good night.
+#47
+S [[GREETING]], Maya-chan.
+R It's quiet tonight, isn't it? I don't mind quiet nights.
+#48
+S Maya-chan, are you awake?
+R I'm still up. I'm having trouble falling asleep tonight...
+#49
+S Good work today, Maya-chan.
+R You too. Let's do our best again tomorrow.
+#50
+S It's night already.
+R Sometimes the night scares me. It's as if my own existence weren't quite stable.
+#51
+S [[GREETING]].
+R Is it this late already? I want to go home...
+#52
+S Still at work?
+R I'm due to have a meeting with Akagi-senpai after this.

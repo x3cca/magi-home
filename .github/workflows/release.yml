@@ -1,0 +1,65 @@
+name: Release
+run-name: Release ${{ inputs.version || '(next version)' }}
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version such as 1.2 (leave empty for the next one up)
+        required: false
+      notes:
+        description: What changed (shown in Obtainium)
+        required: false
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Pick the version
+        env:
+          WANT: ${{ inputs.version }}
+        run: |
+          last=$(git tag -l '[0-9]*' --sort=-v:refname | head -1)
+          v=$WANT
+          if [ -z "$v" ]; then if [ -z "$last" ]; then v=1.1; else v=$(echo "$last" | awk -F. '{print $1"."$2+1}'); fi; fi
+          [[ $v =~ ^[0-9]+\.[0-9]{1,2}(\.[0-9]{1,2})?$ ]] || { echo "::error::'$v' is not a version like 1.2"; exit 1; }
+          if [ -n "$last" ] && [ "$(printf '%s\n' "$v" "$last" | sort -V | tail -1)" = "$last" ]; then echo "::error::$v is not newer than $last"; exit 1; fi
+          echo "V=$v" >> "$GITHUB_ENV"; echo "LAST=$last" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            tools/ecj.jar
+            tools/r8.jar
+            tools/signer.jar
+            tools/android.jar
+            tools/prebuilt
+          key: tools-${{ hashFiles('tools/get.sh') }}
+      - name: Build and sign
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64 PATH=$JAVA_HOME_21_X64/bin:$PATH
+          base64 -d <<<"$KEYSTORE" > port.jks; trap 'rm -f port.jks' EXIT
+          ./build_all.sh "$V"
+      - name: Check every app carries our key
+        run: |
+          signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          for f in dist/*.apk; do "$signer" verify --print-certs "$f" | grep -qi "SHA-256 digest: $(cat key.sha256)" || { echo "::error::$f has the wrong signature"; exit 1; }; done
+      - name: Publish what changed
+        env:
+          NOTES: ${{ inputs.notes }}
+        run: |
+          if [ -n "$LAST" ]; then gh release download "$LAST" -p contents.json -O last.json; else : > last.json; fi
+          mapfile -t apps < <(python3 pick.py "$V" last.json)
+          if [ -z "${apps[0]:-}" ]; then echo "::notice::Nothing changed since $LAST, so no release was made."; exit 0; fi
+          { [ -z "$NOTES" ] || printf '%s\n\n' "$NOTES"; echo "Changed apps:"; for f in "${apps[@]}"; do echo "- $(basename "$f" .apk)"; done; } > notes.md
+          gh release create "$V" "${apps[@]}" dist/contents.json obtainium.json --target "$GITHUB_SHA" --title "$V" --notes-file notes.md
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
