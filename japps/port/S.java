@@ -45,4 +45,37 @@ public class S {
             t.setText(s); t.setVisibility(View.VISIBLE); t.bringToFront();
         } catch (RuntimeException e) { android.util.Log.e("port.S", clip, e); }
     }
+    /** A picture button sized by its picture: let it fill its row instead (its picture is a nine-patch, see nswide.py). */
+    public static void fill(View v) {
+        if (!(v instanceof ImageView) || ((ImageView) v).getDrawable() == null) return;
+        ImageView i = (ImageView) v; android.graphics.drawable.Drawable d = i.getDrawable();
+        i.setImageDrawable(null); i.setBackground(d);
+        ViewGroup.LayoutParams l = i.getLayoutParams(); if (l != null) { l.width = ViewGroup.LayoutParams.MATCH_PARENT; i.setLayoutParams(l); }
+    }
+    /** The top-right labels sat flush against the screen edge. */
+    public static void edge(android.app.Activity a) {
+        View v = a.findViewById(0x7f070018); if (v == null) return;
+        int p = (int) (8 * a.getResources().getDisplayMetrics().density);
+        v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight() + p, v.getPaddingBottom());
+        View g = a.findViewById(0x7f070014);   // the first one in the tree is main.xml's full-screen grid
+        if (g instanceof ImageView && ((ImageView) g).getDrawable() instanceof android.graphics.drawable.BitmapDrawable)
+            ((ImageView) g).setImageDrawable(new Grid(((android.graphics.drawable.BitmapDrawable) ((ImageView) g).getDrawable()).getBitmap()));
+    }
+    /** The background grid (4 columns over the 4 tabs, then the tab strip). On a wide screen, repeat the columns instead of stretching them, so the squares keep their shape; the tab strip stays one piece over the 4 tabs. */
+    static class Grid extends android.graphics.drawable.Drawable {
+        final android.graphics.Bitmap b; final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
+        Grid(android.graphics.Bitmap b) { this.b = b; }
+        @Override public void draw(android.graphics.Canvas c) {
+            android.graphics.Rect r = getBounds(); int w = b.getWidth(), h = b.getHeight(), cut = h * 2140 / 2460;
+            if (r.isEmpty()) return;
+            float tall = (float) r.width() / r.height() / ((float) w / h);   // how many times too wide the picture would be stretched
+            int n = Math.max(1, Math.round(tall)), y = r.top + (int) ((long) r.height() * cut / h);
+            for (int k = 0; k < n; k++)
+                c.drawBitmap(b, new android.graphics.Rect(0, 0, w, cut), new android.graphics.Rect(r.left + r.width() * k / n, r.top, r.left + r.width() * (k + 1) / n, y), p);
+            c.drawBitmap(b, new android.graphics.Rect(0, cut, w, h), new android.graphics.Rect(r.left, y, r.right, r.bottom), p);
+        }
+        @Override public void setAlpha(int a) { p.setAlpha(a); }
+        @Override public void setColorFilter(android.graphics.ColorFilter f) { p.setColorFilter(f); }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
 }

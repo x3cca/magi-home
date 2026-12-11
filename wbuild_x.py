@@ -4,7 +4,7 @@ from xml.sax.saxutils import quoteattr
 import wman
 args=sys.argv[1:]; sys.argv=['x','vector','none']; sys.path.insert(0,'vec')
 import wbuild2,nswide as wide
-def ax(fn,d): return wide.layout(wbuild2.axml(d)[0]) if fn.startswith('res/layout') else d
+def ax(fn,d): return wide.layout(wbuild2.axml(d)[0],fn) if fn.startswith('res/layout') else d
 def tr(fn,d):
     import en
     return en.asset(fn,d) if fn.startswith('assets/') else en.pool(d) if fn.startswith('res/layout') else d
@@ -38,7 +38,7 @@ for apk in names:
                 elif n in('label','value'): s+=' android:%s="@0x%08x"'%(n,v)
             elif ty==3: s+=' android:%s=%s'%(n,quoteattr(st))
             elif ty==0x12: s+=' android:%s="%s"'%(n,'true' if v else 'false')
-            elif n=='screenOrientation': s+=' android:screenOrientation="%s"'%{0:'landscape',1:'portrait'}.get(v,'unspecified')
+            elif n=='screenOrientation': s+=' android:screenOrientation="%s"'%('unspecified' if v==1 and 'Nerv' in apk else {0:'landscape',1:'portrait'}.get(v,'unspecified'))   # a fixed portrait gets squeezed to a narrow strip on the unfolded screen
             elif n=='launchMode': s+=' android:launchMode="%s"'%['standard','singleTop','singleTask','singleInstance'][v]
             elif n=='windowSoftInputMode': s+=' android:windowSoftInputMode="stateAlwaysHidden|adjustPan"'
             elif n=='configChanges': pass

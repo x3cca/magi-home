@@ -17,7 +17,7 @@ f=B+'alarmservice/AlarmService.smali'; t=live.keep(open(f).read()); assert 'Lpor
 ed('NervStaffActivity.smali',r'sget-object v0, Landroid/os/Build;->MODEL:Ljava/lang/String;','const-string v0, "SH-06DNERV"')
 
 # subtitles on the calls
-for x in glob.glob('asm/port/S.smali'): shutil.copy(x,P+'/port/')
+for x in glob.glob('asm/port/S*.smali'): shutil.copy(x,P+'/port/')
 ed('i/a.smali',r'(    :cond_291\n)',r'''\1    iget-object v1, p0, Ljp/co/evangelion/nervagentapps/a;->a:Ljp/co/evangelion/nervagentapps/b;
 
     const v2, 0x7f070164
@@ -28,6 +28,9 @@ ed('i/a.smali',r'(    :cond_291\n)',r'''\1    iget-object v1, p0, Ljp/co/evangel
 
     invoke-static {v1, v0}, Lport/S;->show(Landroid/view/View;Ljava/lang/String;)V
 ''')
+ed('NervStaffActivity.smali',r'(    invoke-virtual \{p0, v0\}, Landroid/app/Activity;->setContentView\(I\)V\n)',r'\1\n    invoke-static {p0}, Lport/S;->edge(Landroid/app/Activity;)V\n')
+# the Add New Alarm bar fills its row
+ed('alarm/l.smali',r'(    const v1, 0x7f07010b\n\n    invoke-interface \{v0, v1\}, Ljp/co/evangelion/nervagentapps/b;->findViewById\(I\)Landroid/view/View;\n\n    move-result-object v0\n)',r'\1\n    invoke-static {v0}, Lport/S;->fill(Landroid/view/View;)V\n')
 
 n=0
 for b,_,fs in os.walk(B):

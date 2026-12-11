@@ -1,10 +1,17 @@
 """NERV Staff on the unfolded screen: its panels were cut to the old phone's width. Let them fill the row, stretching only their plain middle."""
 import struct,zlib
+# Maya's page: the boxes holding its two big buttons -> fill the row
+WIDE={'res/layout/sub_contact_ditail_layout.xml':{0x7f070037,0x7f070123}}
+# dialogs whose radio buttons sit beside rows of frame1 (88px at 480dpi = 29.3dp) + 5dp margins: make each button that tall so it lines up with its row
+ROW={'res/layout/dialog_alarm_snooze.xml','res/layout/dialog_alarm_volume.xml'}
 # panels that size themselves by their picture -> fill the row
 FILL={0x7f0200a4,0x7f020056,0x7f020102,0x7f0200f9}
 # picture -> the part (of its width) that may stretch
-MID={k:(.25,.7) for k in ('list_chara_back','alarm_page_back','alarm_page_back_none','alarm_page_back_on','setting_alarm_setting','setting_your_profile_back','setting_alarm_setting_setiing')}
-def layout(d):
+MID={k:((.05,.2),(.8,.95)) for k in ('contact_personal_button_message','contact_personal_button_message_on','contact_personal_button_none','contact_personal_button_open_line','contact_personal_button_open_line_on')}
+MID.update({'alarm_page_button_%s%s'%(a,b):((.03,.2),(.8,.97)) for a in ('ok','delete','cancel') for b in ('','_on')})
+MID.update({k:((.70,.80),) for k in ('alarm_page_setting','alarm_page_setting_on')})
+MID.update({k:((.25,.7),) for k in ('list_chara_back','alarm_page_back','alarm_page_back_none','alarm_page_back_on','setting_alarm_setting','setting_your_profile_back','setting_alarm_setting_setiing')})
+def layout(d,fn=''):
     d=bytearray(d); p=8; ids=[]
     while p<len(d):
         t,hs,sz=struct.unpack_from('<HHI',d,p)
@@ -14,8 +21,10 @@ def layout(d):
             for i in range(struct.unpack_from('<H',d,p+28)[0]):
                 q=p+36+20*i; n=struct.unpack_from('<I',d,q+4)[0]
                 if n<len(ids): at[ids[n]]=q
-            s,w=at.get(0x01010119),at.get(0x010100f4)   # src, layout_width
-            if s and w and struct.unpack_from('<I',d,s+16)[0] in FILL and struct.unpack_from('<i',d,w+16)[0]==-2: struct.pack_into('<i',d,w+16,-1)
+            s,w,i=at.get(0x01010119),at.get(0x010100f4),at.get(0x010100d0)   # src, layout_width, id
+            h,b=at.get(0x010100f5),at.get(0x01010107)   # layout_height, button
+            if fn in ROW and b and h and struct.unpack_from('<i',d,h+16)[0]==-2: d[h+15]=5; struct.pack_into('<I',d,h+16,(round((88/3+10)*128)<<8)|0x11)
+            if w and struct.unpack_from('<i',d,w+16)[0]==-2 and (s and struct.unpack_from('<I',d,s+16)[0] in FILL or i and struct.unpack_from('<I',d,i+16)[0] in WIDE.get(fn,())): struct.pack_into('<i',d,w+16,-1)
         p+=sz
     return bytes(d)
 def png(name,d):
@@ -25,7 +34,7 @@ def png(name,d):
         import io; from PIL import Image
         b=io.BytesIO(); Image.open(io.BytesIO(d)).save(b,'PNG',optimize=True); d=b.getvalue()
     assert d[12:16]==b'IHDR'
-    w,h=struct.unpack('>II',d[16:24]); a,b=(int(w*x) for x in MID[name])
+    w,h=struct.unpack('>II',d[16:24]); x=[int(w*v) for p in MID[name] for v in p]; n=len(x)+1
     # Res_png_9patch: the offsets are stored little-endian, everything else big-endian
-    body=struct.pack('<4B2I',0,2,2,3,32,40)+struct.pack('>4i',0,0,0,0)+struct.pack('<I',48)+struct.pack('>4i3I',a,b,0,h,1,1,1)
+    body=struct.pack('<4B2I',0,len(x),2,n,32,32+4*len(x))+struct.pack('>4i',0,0,0,0)+struct.pack('<I',40+4*len(x))+struct.pack('>%di2i%dI'%(len(x),n),*x,0,h,*[1]*n)
     c=b'npTc'+body; return d[:33]+struct.pack('>I',len(body))+c+struct.pack('>I',zlib.crc32(c))+d[33:]
