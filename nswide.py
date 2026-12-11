@@ -2,6 +2,10 @@
 import struct,zlib
 # Maya's page: the boxes holding its two big buttons -> fill the row
 WIDE={'res/layout/sub_contact_ditail_layout.xml':{0x7f070037,0x7f070123}}
+# boxes sized by their picture's height -> fill the height
+HIGH={'res/layout/main.xml':{0x7f0700a9}}   # the page frame behind every tab
+# picture -> parts of its height that may stretch (default: all of it)
+MIDY={'page_back':((.1,.35),(.46,.74),(.86,.95))}
 # dialogs whose radio buttons sit beside rows of frame1 (88px at 480dpi = 29.3dp) + 5dp margins: make each button that tall so it lines up with its row
 ROW={'res/layout/dialog_alarm_snooze.xml','res/layout/dialog_alarm_volume.xml'}
 # panels that size themselves by their picture -> fill the row
@@ -10,7 +14,7 @@ FILL={0x7f0200a4,0x7f020056,0x7f020102,0x7f0200f9}
 MID={k:((.05,.2),(.8,.95)) for k in ('contact_personal_button_message','contact_personal_button_message_on','contact_personal_button_none','contact_personal_button_open_line','contact_personal_button_open_line_on')}
 MID.update({'alarm_page_button_%s%s'%(a,b):((.03,.2),(.8,.97)) for a in ('ok','delete','cancel') for b in ('','_on')})
 MID.update({k:((.70,.80),) for k in ('alarm_page_setting','alarm_page_setting_on')})
-MID.update({k:((.25,.7),) for k in ('list_chara_back','alarm_page_back','alarm_page_back_none','alarm_page_back_on','setting_alarm_setting','setting_your_profile_back','setting_alarm_setting_setiing')})
+MID.update({k:((.25,.7),) for k in ('page_back','list_chara_back','alarm_page_back','alarm_page_back_none','alarm_page_back_on','setting_alarm_setting','setting_your_profile_back','setting_alarm_setting_setiing')})
 def layout(d,fn=''):
     d=bytearray(d); p=8; ids=[]
     while p<len(d):
@@ -24,6 +28,7 @@ def layout(d,fn=''):
             s,w,i=at.get(0x01010119),at.get(0x010100f4),at.get(0x010100d0)   # src, layout_width, id
             h,b=at.get(0x010100f5),at.get(0x01010107)   # layout_height, button
             if fn in ROW and b and h and struct.unpack_from('<i',d,h+16)[0]==-2: d[h+15]=5; struct.pack_into('<I',d,h+16,(round((88/3+10)*128)<<8)|0x11)
+            if h and i and struct.unpack_from('<i',d,h+16)[0]==-2 and struct.unpack_from('<I',d,i+16)[0] in HIGH.get(fn,()): struct.pack_into('<i',d,h+16,-1)
             if w and struct.unpack_from('<i',d,w+16)[0]==-2 and (s and struct.unpack_from('<I',d,s+16)[0] in FILL or i and struct.unpack_from('<I',d,i+16)[0] in WIDE.get(fn,())): struct.pack_into('<i',d,w+16,-1)
         p+=sz
     return bytes(d)
@@ -34,7 +39,8 @@ def png(name,d):
         import io; from PIL import Image
         b=io.BytesIO(); Image.open(io.BytesIO(d)).save(b,'PNG',optimize=True); d=b.getvalue()
     assert d[12:16]==b'IHDR'
-    w,h=struct.unpack('>II',d[16:24]); x=[int(w*v) for p in MID[name] for v in p]; n=len(x)+1
+    w,h=struct.unpack('>II',d[16:24]); x=[int(w*v) for p in MID[name] for v in p]; y=[int(h*v) for p in MIDY.get(name,((0,1),)) for v in p]
+    n=(len(x)+1)*(len(y)+1-(y[0]==0)-(y[-1]==h))
     # Res_png_9patch: the offsets are stored little-endian, everything else big-endian
-    body=struct.pack('<4B2I',0,len(x),2,n,32,32+4*len(x))+struct.pack('>4i',0,0,0,0)+struct.pack('<I',40+4*len(x))+struct.pack('>%di2i%dI'%(len(x),n),*x,0,h,*[1]*n)
+    body=struct.pack('<4B2I',0,len(x),len(y),n,32,32+4*len(x))+struct.pack('>4i',0,0,0,0)+struct.pack('<I',32+4*len(x)+4*len(y))+struct.pack('>%di%di%dI'%(len(x),len(y),n),*x,*y,*[1]*n)
     c=b'npTc'+body; return d[:33]+struct.pack('>I',len(body))+c+struct.pack('>I',zlib.crc32(c))+d[33:]
