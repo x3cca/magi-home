@@ -8,6 +8,8 @@ HIGH={'res/layout/main.xml':{0x7f0700a9}}   # the page frame behind every tab
 MIDY={'page_back':((.1,.35),(.46,.74),(.86,.95))}
 # dialogs whose radio buttons sit beside rows of frame1 (88px at 480dpi = 29.3dp) + 5dp margins: make each button that tall so it lines up with its row
 ROW={'res/layout/dialog_alarm_snooze.xml','res/layout/dialog_alarm_volume.xml'}
+# ...and whose rows were too tall for the frame drawn round them: the frame pieces' 5dp margins become GAP dp
+TIGHT=ROW|{'res/layout/dialog_alarm_repeat.xml'}; GAP=2
 # panels that size themselves by their picture -> fill the row
 FILL={0x7f0200a4,0x7f020056,0x7f020102,0x7f0200f9}
 # picture -> the part (of its width) that may stretch
@@ -27,7 +29,10 @@ def layout(d,fn=''):
                 if n<len(ids): at[ids[n]]=q
             s,w,i=at.get(0x01010119),at.get(0x010100f4),at.get(0x010100d0)   # src, layout_width, id
             h,b=at.get(0x010100f5),at.get(0x01010107)   # layout_height, button
-            if fn in ROW and b and h and struct.unpack_from('<i',d,h+16)[0]==-2: d[h+15]=5; struct.pack_into('<I',d,h+16,(round((88/3+10)*128)<<8)|0x11)
+            if fn in ROW and b and h and struct.unpack_from('<i',d,h+16)[0]==-2: d[h+15]=5; struct.pack_into('<I',d,h+16,(round((88/3+2*GAP)*128)<<8)|0x11)
+            if fn in TIGHT and s and struct.unpack_from('<I',d,s+16)[0] in (0x7f0200a1,0x7f0200a2,0x7f0200a3):
+                for m in (0x010100f8,0x010100fa):   # layout_marginTop, layout_marginBottom
+                    if at.get(m) and d[at[m]+15]==5: struct.pack_into('<I',d,at[m]+16,(GAP*128<<8)|0x11)
             if h and i and struct.unpack_from('<i',d,h+16)[0]==-2 and struct.unpack_from('<I',d,i+16)[0] in HIGH.get(fn,()): struct.pack_into('<i',d,h+16,-1)
             if w and struct.unpack_from('<i',d,w+16)[0]==-2 and (s and struct.unpack_from('<I',d,s+16)[0] in FILL or i and struct.unpack_from('<I',d,i+16)[0] in WIDE.get(fn,())): struct.pack_into('<i',d,w+16,-1)
         p+=sz
