@@ -215,7 +215,7 @@ public class W {
     static android.hardware.display.DisplayManager.DisplayListener fold;
     public static void create(final android.app.Activity a) {
         rate(a); orient(a);
-        trade = null; fade = 1; away = false; still = null; stillOn = null; landNext = null; stale = 0; glRef = null;
+        trade = null; fade = 1; away = false; held = false; still = null; stillOn = null; landNext = null; stale = 0; glRef = null;
         android.hardware.display.DisplayManager m = (android.hardware.display.DisplayManager) a.getSystemService("display");
         if (fold != null) m.unregisterDisplayListener(fold);
         fold = new android.hardware.display.DisplayManager.DisplayListener() {
@@ -272,7 +272,7 @@ public class W {
     static abstract class Trade implements Choreographer.FrameCallback {
         final jp.co.evangelion.nervhome.Workspace ws; final boolean out; final long ms, t0 = SystemClock.uptimeMillis(); boolean over;
         static final float LEAD = .3f;
-        volatile float t; volatile int frames; int ends, ready; long last;
+        volatile float t, seen; volatile int frames; int ends, ready; long last;
         volatile boolean shown;        // the live page has been drawn: the first time, its pictures take a while to load
         Trade(jp.co.evangelion.nervhome.Workspace ws, boolean out, long ms) {
             if (trade != null) trade.finish();
@@ -290,7 +290,8 @@ public class W {
         void gl() {
             long n = SystemClock.uptimeMillis();
             if (out) { frames++; return; }
-            if (shown && frames++ >= 2) t = Math.min(1, t + Math.min(.16f, (n - last) / (float) ms));
+            // don't get ahead of the live page if it stalls (its widgets all redraw when the minute changes), or neither would be showing
+            if (shown && frames++ >= 2) t = Math.min(Math.min(1, seen + .2f), t + Math.min(.16f, (n - last) / (float) ms));
             last = n;
             // whichever is coming in leads a little: an overlap hardly shows, a gap does
             float x = Math.max(0, (t - LEAD) / (1 - LEAD));
@@ -298,7 +299,7 @@ public class W {
         }
         public void doFrame(long ns) {
             if (over) return;
-            long now = SystemClock.uptimeMillis(); float t = this.t;
+            long now = SystemClock.uptimeMillis(); float t = this.t; seen = t;
             if (out) {
                 // a straight swap, the picture going up beneath the live page first: the two reach the screen at
                 // slightly different times, so cross-fading them while they move leaves ghosts
@@ -332,7 +333,7 @@ public class W {
     public static void pages(View v, boolean show) {
         away = !show;
         unstill();
-        if (trade != null && !trade.over) { Trade t = trade; if (t.out) { t.over = true; trade = null; fade = 1; for (int i = 0; i < t.ws.getChildCount(); i++) t.ws.getChildAt(i).setAlpha(1); } else t.finish(); }
+        if (trade != null && !trade.over) { Trade t = trade; if (t.out) { t.over = true; trade = null; fade = 1; held = false; for (int i = 0; i < t.ws.getChildCount(); i++) t.ws.getChildAt(i).setAlpha(1); } else t.finish(); }
         if (show && landNext != null) { Runnable r = landNext; landNext = null; landed(v, r); }
     }
     static void unstill() {
@@ -360,6 +361,15 @@ public class W {
             fade = 1;
         }
     }
+    /** Set from the start of a swipe until its page is off the screen. */
+    static boolean held;
+    static void letGo() {
+        final Choreographer c = Choreographer.getInstance();
+        c.postFrameCallback(new Choreographer.FrameCallback() { int n; public void doFrame(long ns) {
+            if (trade != null && trade.out) return;             // another swipe has begun: it will see to it
+            if (n++ < 2) c.postFrameCallback(this); else held = false;
+        } });
+    }
     /** Start of a swipe: put the page's picture up in its place. The live page moves just as its picture does until then. */
     public static void hide(final jp.co.evangelion.nervhome.Workspace ws) {
         if (trade != null && trade.out) return;
@@ -367,6 +377,7 @@ public class W {
         if (trade != null) trade.finish();
         if (!away) { wheel = 0; first = true; }
         primed = false; away = true;
+        held = true;
         unstill();
         front = ws.l();
         fade = 0;
@@ -376,7 +387,7 @@ public class W {
         ws.getViewTreeObserver().addOnPreDrawListener(still);
         jp.co.evangelion.nervhome.selector.ScreenSelector s = gl(ws);
         if (s != null && s.b == jp.co.evangelion.nervhome.selector.a.e.a) s.a(front, true);
-        new Trade(ws, true, 0) { void done() { ws.c(false); } }.ready = ready ? 0 : 2;
+        new Trade(ws, true, 0) { void done() { ws.c(false); letGo(); } }.ready = ready ? 0 : 2;
         for (int i = 0, n = ws.getChildCount(); i < n; i++) ws.getChildAt(i).setAlpha(i == front || two && i == (front + 1) % n ? 1 : 0);
     }
     /** How far the wheel has been turned from the page it was at, in degrees. */
@@ -394,10 +405,14 @@ public class W {
         }
     }
     /** Called as the finger turns the wheel: keep track of how fast. */
-    static float speed, lastTurn, slop; static long lastAt; static boolean first;
+    static float speed, lastTurn, slop, was; static long lastAt; static boolean first;
     public static float turn(float a) {
         // a swipe only counts as one once the finger has gone a little way: don't jump that far
-        if (first) { first = false; slop = a; }
+        if (first) { first = false; slop = a; was = a; }
+        // while the page and its picture are trading places, keep both still: they are drawn by different threads, so moving
+        // they'd be a frame out of step and the page would be seen double. Carry on from there once the page has gone.
+        if (held) slop += a - was;
+        was = a;
         a -= slop;
         long n = SystemClock.uptimeMillis(), ms = n - lastAt;
         if (ms > 0) {

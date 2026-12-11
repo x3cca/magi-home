@@ -470,6 +470,21 @@ ck.sub('    invoke-static {}, Ljava/lang/System;->gc()V\n','''    sget-boolean v
     :port_one
 '''%(N,N,N)); ck.save()
 
+# --- Unfolded, the half beside the lone page is empty: nothing there takes a touch, so Android never asks
+# onInterceptTouchEvent about the moves, and it is what decides that a drag is a swipe. Ask it ourselves.
+w=F('Workspace')
+w.sub('''    :pswitch_4a
+    iget v0, p0, %sWorkspace;->s:I
+'''%N,'''    :pswitch_4a
+    iget v0, p0, %sWorkspace;->s:I
+
+    if-nez v0, :port_decided
+
+    invoke-virtual {p0, p1}, %sWorkspace;->onInterceptTouchEvent(Landroid/view/MotionEvent;)Z
+
+    :port_decided
+    iget v0, p0, %sWorkspace;->s:I
+'''%(N,N,N),1,'.method public onTouchEvent('); w.save()
 # --- ready the 3D scene as soon as the screen is touched
 a=F('Workspace'); a.t+='''
 .method public dispatchTouchEvent(Landroid/view/MotionEvent;)Z
