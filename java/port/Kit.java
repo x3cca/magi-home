@@ -7,6 +7,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -21,8 +22,10 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import org.json.JSONArray;
@@ -54,16 +57,29 @@ public class Kit {
         {"magiUniqueId", "uniquenumber", "MAGI Unique ID"},
     };
     static final String DONE = "jp.co.evangelion.nervhome.KIT_DONE";
-    /** asked once per start of the launcher, and never while an install is running */
+    /** asked once per start of the launcher, and never while an install is running ("Don't ask again" skips those apps for good) */
     static boolean asked, busy;
+
+    /** Apps the user said not to ask about again (by package), kept across restarts. Another app going missing later is
+     *  still offered, and only that one. */
+    static SharedPreferences prefs(Context c) { return c.getSharedPreferences("port.kit", Context.MODE_PRIVATE); }
+    static Set<String> declined(Context c) { return new HashSet<String>(prefs(c).getStringSet("declined", new HashSet<String>())); }
 
     static List<String[]> missing(Context c) {
         List<String[]> m = new ArrayList<String[]>();
         PackageManager pm = c.getPackageManager();
+        Set<String> no = declined(c);
         for (String[] a : APPS) {
+            if (no.contains(a[1])) continue;
             try { pm.getPackageInfo("jp.co.evangelion." + a[1], 0); } catch (PackageManager.NameNotFoundException e) { m.add(a); }
         }
         return m;
+    }
+
+    static void decline(Context c, List<String[]> m) {
+        Set<String> no = declined(c);
+        for (String[] x : m) no.add(x[1]);
+        prefs(c).edit().putStringSet("declined", no).apply();
     }
 
     /** From the launcher's onCreate: a moment after it comes up, offer whatever is missing. */
@@ -85,6 +101,9 @@ public class Kit {
                         public void onClick(android.content.DialogInterface d, int w) { start(a, m); }
                     })
                     .setNegativeButton("Later", null)
+                    .setNeutralButton("Don't ask again", new android.content.DialogInterface.OnClickListener() {
+                        public void onClick(android.content.DialogInterface d, int w) { decline(a, m); }
+                    })
                     .show();
             }
         }, 3000);
