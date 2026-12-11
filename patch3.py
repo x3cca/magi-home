@@ -377,7 +377,14 @@ s.sub('.method private a(IZ)V','.method public final a(IZ)V'); s.t=re.sub(r'invo
 s.save()
 si=F('selector/i'); si.sub('    invoke-virtual {v0, v1}, %sselector/ScreenSelector;->a(I)V\n'%N,'    invoke-static {v0, v1}, Lport/W;->land(%sselector/ScreenSelector;I)V\n'%N); si.save()
 q=F('selector/a/d'); q.t=re.sub(r'(Landroid/opengl/GLES20;->glDeleteTextures\(I\[II\)V\n)(\s+:cond_17\n)',r'\1\n    invoke-virtual {v0}, Ljp/co/evangelion/nervhome/a/c;->b()Z\n\n    move-result v4\n\2',q.t,count=1); assert 'move-result v4\n\n    :cond_17' in q.t
-q.sub('    invoke-static {p2}, '+N+'a/f;->a(Landroid/graphics/Bitmap;)'+N+'a/f;\n\n    move-result-object v1\n','    invoke-static {p2}, '+N+'a/f;->a(Landroid/graphics/Bitmap;)'+N+'a/f;\n\n    move-result-object v1\n\n    invoke-static {}, Lport/W;->mip()V\n'); D=N+'selector/a/d;'; A=N+'selector/a/a;'; E=N+'selector/a/e;'
+q.sub('    invoke-static {p2}, '+N+'a/f;->a(Landroid/graphics/Bitmap;)'+N+'a/f;\n\n    move-result-object v1\n','    invoke-static {p2}, '+N+'a/f;->a(Landroid/graphics/Bitmap;)'+N+'a/f;\n\n    move-result-object v1\n\n    invoke-static {}, Lport/W;->mip()V\n');
+# the wheel's sonar rings and wireframe globe: 2048 px art from res/raw (vec/globe.py), mipmapped so it stays smooth far and near
+for fld, raw in (('e', '0x7f060004'), ('d', '0x7f060003'), ('c', '0x7f060002')):   # soner_up, soner_down, soner
+    q.sub('    sget v1, %sbw;->%s:I\n\n    invoke-static {p0, v1}, Landroid/graphics/BitmapFactory;->decodeResource(Landroid/content/res/Resources;I)Landroid/graphics/Bitmap;\n\n    move-result-object v1\n\n    invoke-static {v1}, %sa/f;->a(Landroid/graphics/Bitmap;)%sa/f;\n\n    move-result-object v1\n' % (N, fld, N, N),
+          '    const v1, %s\n\n    invoke-static {p0, v1}, Lport/W;->hd(Landroid/content/res/Resources;I)Landroid/graphics/Bitmap;\n\n    move-result-object v1\n\n    invoke-static {v1}, %sa/f;->a(Landroid/graphics/Bitmap;)%sa/f;\n\n    move-result-object v1\n\n    invoke-static {}, Lport/W;->mip()V\n' % (raw, N, N))
+q.sub('    invoke-static {p0, v1}, %sa/f;->a(Landroid/content/res/Resources;I)%sa/f;\n\n    move-result-object v1\n' % (N, N),
+      '    invoke-static {p0, v1}, %sa/f;->a(Landroid/content/res/Resources;I)%sa/f;\n\n    move-result-object v1\n\n    invoke-static {}, Lport/W;->mip()V\n' % (N, N))
+D=N+'selector/a/d;'; A=N+'selector/a/a;'; E=N+'selector/a/e;'
 for a in ('a(FFF)V','b(I)V'):
     q.t=q.t.replace('.method private '+a,'.method public final '+a); q.t=re.sub(r'invoke-direct (\{[^}]*\}, '+re.escape(D+'->'+a)+')',r'invoke-virtual \1',q.t)
 q.sub('.method public final a(FFF)V\n    .registers 11\n','.method public final a(FFF)V\n    .registers 11\n\n    invoke-static {p2}, %sselector/a/PortAnim;->dist(F)F\n\n    move-result p2\n\n    invoke-static {p3}, %sselector/a/PortAnim;->high(F)F\n\n    move-result p3\n'%(N,N))

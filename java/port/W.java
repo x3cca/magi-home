@@ -476,10 +476,17 @@ public class W {
         }
     }
     /** Smooth minification for page pictures, which are drawn small when far away. */
+    /** The wheel's sonar art, redrawn at 2048 px (vec/globe.py): read from res/raw so it isn't density-scaled. */
+    public static android.graphics.Bitmap hd(android.content.res.Resources r, int id) {
+        android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options(); o.inScaled = false;
+        return android.graphics.BitmapFactory.decodeStream(r.openRawResource(id), null, o);
+    }
     public static void mip() {
+        for (int i = 0; i < 8 && GLES20.glGetError() != 0; i++) { }   // a stale error must not read as this one failing
         GLES20.glGenerateMipmap(GLES20.GL_TEXTURE_2D);
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER,
-                GLES20.glGetError() == 0 ? GLES20.GL_LINEAR_MIPMAP_LINEAR : GLES20.GL_LINEAR);
+        int e = GLES20.glGetError();
+        if (e != 0) android.util.Log.w("port.W", "no mipmaps: GL error " + e);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, e == 0 ? GLES20.GL_LINEAR_MIPMAP_LINEAR : GLES20.GL_LINEAR);
     }
     /** A page that isn't showing can hold a widget frozen part way through a slide; draw it where it will end up. */
     static void settle(View v) {
