@@ -4,6 +4,7 @@
 !/.github/
 !/README.md
 !/key.sha256
+!/env.sh.example
 !/obtainium.json
 !/AndroidManifest.xml
 !/*.py
