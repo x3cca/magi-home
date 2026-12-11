@@ -89,7 +89,7 @@ def build(f):
     for q in glob.glob(t+'/jp/**/*.smali',recursive=True):
         s=open(q).read(); z=live.fix(app,q,smali(s))
         if z!=s: n+=1; open(q,'w').write(z)
-    os.makedirs(t+'/port',exist_ok=True); [shutil.copy(x,t+'/port/') for x in glob.glob('asm/port/[TD]*.smali')]
+    os.makedirs(t+'/port',exist_ok=True); [shutil.copy(x,t+'/port/') for x in glob.glob('asm/port/[TDK]*.smali')]
     subprocess.run(['java','-Xmx300m','-jar','tools/smali.jar','a','-j','1','-a','24','-o','w/classes.dex',t],check=True,stderr=subprocess.DEVNULL)
     z=zipfile.ZipFile(f); o=zipfile.ZipFile('%s/%s.apk'%(OUT,b),'w'); px=0
     global DRAW; DRAW=[255]

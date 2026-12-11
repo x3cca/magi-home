@@ -6,7 +6,16 @@ def body(s,sig,code):
     return s[:k+1]+code+s[j:]
 def one(s,a,b,n=1):
     assert s.count(a)==n,(a,s.count(a)); return s.replace(a,b)
+def keep(s):
+    """stop Android freezing a started service (japps/port/K.java)"""
+    if '.super Landroid/app/Service;' not in s or not re.search(r'\.method public onStartCommand\(',s): return s
+    def put(sig,call):
+        return re.sub(r'(\.method public %s.*\n    \.registers \d+\n)'%re.escape(sig),lambda m:m[1]+'\n    invoke-static/range {p0 .. p0}, Lport/K;->%s(Landroid/app/Service;)V\n'%call,s,count=1)
+    s=put('onStartCommand(','keep')
+    if '.method public onDestroy()V' in s: return put('onDestroy()','stop')
+    return s+'\n.method public onDestroy()V\n    .registers 1\n\n    invoke-static {p0}, Lport/K;->stop(Landroid/app/Service;)V\n\n    invoke-super {p0}, Landroid/app/Service;->onDestroy()V\n\n    return-void\n.end method\n'
 def fix(app,fn,s):
+    s=keep(s)
     b=fn.split('/')[-1][:-6]
     if app=='EvaStorageCounterWidget':
         e='Ljp/co/evangelion/storagecounter/e;'
