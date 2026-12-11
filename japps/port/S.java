@@ -52,6 +52,16 @@ public class S {
         i.setImageDrawable(null); i.setBackground(d);
         ViewGroup.LayoutParams l = i.getLayoutParams(); if (l != null) { l.width = ViewGroup.LayoutParams.MATCH_PARENT; i.setLayoutParams(l); }
     }
+    /** The name pop-up stayed put under the keyboard, hiding its Register button: let the keyboard shrink its window. */
+    public static void ime(android.app.Dialog d) {
+        if (d.getWindow() != null) d.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        // its backdrop kept its shape, so the shorter window narrowed it and its side lines crossed the name boxes: fill instead
+        View bg = d.findViewById(0x7f070029);
+        if (bg instanceof ImageView) {
+            ((ImageView) bg).setScaleType(ImageView.ScaleType.FIT_XY);
+            ViewGroup.LayoutParams l = bg.getLayoutParams(); l.width = l.height = ViewGroup.LayoutParams.MATCH_PARENT; bg.setLayoutParams(l);
+        }
+    }
     /** The top-right labels sat flush against the screen edge. */
     public static void edge(android.app.Activity a) {
         View v = a.findViewById(0x7f070018); if (v == null) return;
