@@ -384,6 +384,8 @@ for fld, raw in (('e', '0x7f060004'), ('d', '0x7f060003'), ('c', '0x7f060002')):
           '    const v1, %s\n\n    invoke-static {p0, v1}, Lport/W;->hd(Landroid/content/res/Resources;I)Landroid/graphics/Bitmap;\n\n    move-result-object v1\n\n    invoke-static {v1}, %sa/f;->a(Landroid/graphics/Bitmap;)%sa/f;\n\n    move-result-object v1\n\n    invoke-static {}, Lport/W;->mip()V\n' % (raw, N, N))
 q.sub('    invoke-static {p0, v1}, %sa/f;->a(Landroid/content/res/Resources;I)%sa/f;\n\n    move-result-object v1\n' % (N, N),
       '    invoke-static {p0, v1}, %sa/f;->a(Landroid/content/res/Resources;I)%sa/f;\n\n    move-result-object v1\n\n    invoke-static {}, Lport/W;->mip()V\n' % (N, N))
+q.sub('    invoke-static {p0, v6}, Landroid/graphics/BitmapFactory;->decodeResource(Landroid/content/res/Resources;I)Landroid/graphics/Bitmap;\n\n    move-result-object v6\n\n    invoke-static {v6}, '+N+'a/f;->a(Landroid/graphics/Bitmap;)'+N+'a/f;\n\n    move-result-object v6\n',
+      '    invoke-static {p0, v6}, Lport/W;->jt(Landroid/content/res/Resources;I)Landroid/graphics/Bitmap;\n\n    move-result-object v6\n\n    invoke-static {v6}, '+N+'a/f;->a(Landroid/graphics/Bitmap;)'+N+'a/f;\n\n    move-result-object v6\n\n    invoke-static {}, Lport/W;->mip()V\n')   # node labels: HD (W.jt), mipmapped
 D=N+'selector/a/d;'; A=N+'selector/a/a;'; E=N+'selector/a/e;'
 for a in ('a(FFF)V','b(I)V'):
     q.t=q.t.replace('.method private '+a,'.method public final '+a); q.t=re.sub(r'invoke-direct (\{[^}]*\}, '+re.escape(D+'->'+a)+')',r'invoke-virtual \1',q.t)

@@ -481,6 +481,14 @@ public class W {
         android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options(); o.inScaled = false;
         return android.graphics.BitmapFactory.decodeStream(r.openRawResource(id), null, o);
     }
+    /** The wheel's node labels, redrawn at 4x (vec/joints.py) into assets/hd/<name>.png; the old art if one is missing. */
+    public static android.graphics.Bitmap jt(android.content.res.Resources r, int id) {
+        try {
+            java.io.InputStream in = r.getAssets().open("hd/" + r.getResourceEntryName(id) + ".png");
+            try { android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeStream(in); if (b != null) return b; } finally { in.close(); }
+        } catch (Exception e) { android.util.Log.w("port.W", "no hd label " + id, e); }
+        return android.graphics.BitmapFactory.decodeResource(r, id);
+    }
     public static void mip() {
         for (int i = 0; i < 8 && GLES20.glGetError() != 0; i++) { }   // a stale error must not read as this one failing
         GLES20.glGenerateMipmap(GLES20.GL_TEXTURE_2D);
