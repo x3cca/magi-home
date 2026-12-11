@@ -15,11 +15,12 @@ TIGHT=ROW|{'res/layout/dialog_alarm_repeat.xml'}; GAP=2
 # line. Narrow the column (rows ~245dp in a 257dp box) and push the buttons below the box (the column stays centred).
 DIM={'res/layout/dialog_alarm_repeat.xml':{0x7f07001c:{0x010100f7:66,0x010100f9:66},0x7f070018:{0x010100f8:56}}}
 # panels that size themselves by their picture -> fill the row
-FILL={0x7f0200a4,0x7f020056,0x7f020102,0x7f0200f9}
+FILL={0x7f0200a4,0x7f020056,0x7f020102,0x7f0200f9,0x7f020067}   # ...,buttons_setting_namebox (the profile's name boxes)
 # picture -> the part (of its width) that may stretch
 MID={k:((.05,.2),(.8,.95)) for k in ('contact_personal_button_message','contact_personal_button_message_on','contact_personal_button_none','contact_personal_button_open_line','contact_personal_button_open_line_on')}
 MID.update({'alarm_page_button_%s%s'%(a,b):((.03,.2),(.8,.97)) for a in ('ok','delete','cancel') for b in ('','_on')})
 MID.update({k:((.70,.80),) for k in ('alarm_page_setting','alarm_page_setting_on')})
+MID.update({k:((.1,.9),) for k in ('setting_name_box','setting_name_box_on')})
 MID.update({k:((.25,.7),) for k in ('page_back','list_chara_back','alarm_page_back','alarm_page_back_none','alarm_page_back_on','setting_alarm_setting','setting_your_profile_back','setting_alarm_setting_setiing')})
 def layout(d,fn=''):
     d=bytearray(d); p=8; ids=[]
@@ -43,12 +44,19 @@ def layout(d,fn=''):
             if w and struct.unpack_from('<i',d,w+16)[0]==-2 and (s and struct.unpack_from('<I',d,s+16)[0] in FILL or i and struct.unpack_from('<I',d,i+16)[0] in WIDE.get(fn,())): struct.pack_into('<i',d,w+16,-1)
         p+=sz
     return bytes(d)
+# panels squashed to their rows' height: the rivet circles on their sides (at mid height, as fractions of the picture)
+# landed on the row labels. Paint them out with the panel's own colour.
+ERASE={'setting_your_profile_back':((.052,.52,.122,.626),(.882,.52,.953,.626)),'setting_alarm_setting':((.052,.402,.122,.58),(.882,.402,.953,.58))}
 def png(name,d):
     """add Android's nine-patch marker (npTc)"""
     if name not in MID: return d
-    if d[:4]==b'RIFF':   # the redrawn art is WebP, which has no room for the marker
-        import io; from PIL import Image
-        b=io.BytesIO(); Image.open(io.BytesIO(d)).save(b,'PNG',optimize=True); d=b.getvalue()
+    if d[:4]==b'RIFF' or name in ERASE:   # the redrawn art is WebP, which has no room for the marker
+        import io; from PIL import Image, ImageDraw
+        im=Image.open(io.BytesIO(d)).convert('RGBA'); W,H=im.size
+        for x0,y0,x1,y1 in ERASE.get(name,()):
+            c=im.getpixel((int(W*(x0+x1)/2),int(H*(y0-.04))))
+            ImageDraw.Draw(im).rectangle((int(W*x0),int(H*y0),int(W*x1),int(H*y1)),fill=c)
+        b=io.BytesIO(); im.save(b,'PNG',optimize=True); d=b.getvalue()
     assert d[12:16]==b'IHDR'
     w,h=struct.unpack('>II',d[16:24]); x=[int(w*v) for p in MID[name] for v in p]; y=[int(h*v) for p in MIDY.get(name,((0,1),)) for v in p]
     n=(len(x)+1)*(len(y)+1-(y[0]==0)-(y[-1]==h))
