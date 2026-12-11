@@ -2,8 +2,6 @@
 
 The NERV home screen, its 17 widgets and the NERV Staff app from the 2012 Sharp SH-06D, made to run on a modern phone.
 
-**Keep this repository private.** It contains Sharp's original apps and the fonts and artwork inside them.
-
 ## Put it on a phone with Obtainium
 
 1. On GitHub, [make a fine-grained token](https://github.com/settings/personal-access-tokens/new) that can only see `magi-home`, with **Contents: Read-only**.
