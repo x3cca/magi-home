@@ -16,6 +16,19 @@ for x in glob.glob('asm/port/K*.smali'): shutil.copy(x,P+'/port/')
 f=B+'alarmservice/AlarmService.smali'; t=live.keep(open(f).read()); assert 'Lport/K' in t; open(f,'w').write(t)
 ed('NervStaffActivity.smali',r'sget-object v0, Landroid/os/Build;->MODEL:Ljava/lang/String;','const-string v0, "SH-06DNERV"')
 
+# subtitles on the calls
+for x in glob.glob('asm/port/S.smali'): shutil.copy(x,P+'/port/')
+ed('i/a.smali',r'(    :cond_291\n)',r'''\1    iget-object v1, p0, Ljp/co/evangelion/nervagentapps/a;->a:Ljp/co/evangelion/nervagentapps/b;
+
+    const v2, 0x7f070164
+
+    invoke-interface {v1, v2}, Ljp/co/evangelion/nervagentapps/b;->findViewById(I)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-static {v1, v0}, Lport/S;->show(Landroid/view/View;Ljava/lang/String;)V
+''')
+
 n=0
 for b,_,fs in os.walk(B):
     for f in fs:

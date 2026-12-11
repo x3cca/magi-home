@@ -3,8 +3,8 @@ sys.path.insert(0,os.getcwd())
 from xml.sax.saxutils import quoteattr
 import wman
 args=sys.argv[1:]; sys.argv=['x','vector','none']; sys.path.insert(0,'vec')
-import wbuild2
-def ax(fn,d): return wbuild2.axml(d)[0] if fn.startswith('res/layout') else d
+import wbuild2,nswide as wide
+def ax(fn,d): return wide.layout(wbuild2.axml(d)[0]) if fn.startswith('res/layout') else d
 def tr(fn,d):
     import en
     return en.asset(fn,d) if fn.startswith('assets/') else en.pool(d) if fn.startswith('res/layout') else d
@@ -67,8 +67,9 @@ for apk in names:
         if i.filename.startswith('META-INF/'): continue
         hi='sr/out/'+os.path.basename(i.filename)
         if 'Nerv' in apk and os.path.exists(hi.replace('sr/','en/')): hi=hi.replace('sr/','en/')
-        if 'Nerv' in apk and os.path.exists(hi) and i.filename.startswith('res/drawable-hdpi/'): o.writestr(i.filename,open(hi,'rb').read(),0); continue
+        if 'Nerv' in apk and i.filename.startswith('res/drawable-hdpi/') and (os.path.exists(hi) or os.path.basename(i.filename)[:-4] in wide.MID): o.writestr(i.filename,wide.png(os.path.basename(i.filename)[:-4],open(hi,'rb').read() if os.path.exists(hi) else z.read(i)),0); continue
         if 'Nerv' in apk and i.filename=='resources.arsc': wbuild2.DRAW=[255]; o.writestr(i.filename,wbuild2.arsc(en.pool(z.read(i))),0); continue
         o.writestr(i.filename,bytes(d) if i.filename=='AndroidManifest.xml' else ax(i.filename,tr(i.filename,z.read(i)) if 'Nerv' in apk else z.read(i)),0 if i.filename=='resources.arsc' else i.compress_type)
+    if 'Nerv' in apk: o.write('en/calls.txt','assets/calls.txt',8)
     o.write('w/classes.dex','classes.dex',8); o.close()
 print(len(os.listdir('w/un_x')),'built')

@@ -1,0 +1,112 @@
+# English subtitles for Maya's voice calls: clip|line. Heard by speech recognition, then translated: a word may be off.
+# A clip not listed keeps the line before it on screen; "clip|" clears it.
+unlock_1_1|There's something I'd like to give you, senpai.
+unlock_1_2|Will you accept it?
+voicecall1_1|This is Ibuki.
+voicecall1_2|I can't come to the phone right now.
+voicecall1_3|I'm sorry,
+voicecall1_4|but please call back later.
+voicecall1_5|Thank you.
+voicecall2_1|Ah—
+voicecall2_2|This is Ibuki!
+voicecall2_3|Sorry!
+voicecall2_4|I'm on the move right now,
+voicecall2_5|so I'll call you back later.
+voicecall2_6|Bye for now.
+voicecall3_1|Yes, this is Ibuki.
+voicecall3_2|I'm on my way to the convenience store right now.
+voicecall3_3b|I was thinking of getting something to eat.
+voicecall5_1|Hello?
+voicecall5_2|This is Ibuki.
+voicecall5_3|Thank you for all your messages.
+voicecall5_4|At HQ it's always nothing but work,
+voicecall5_5|so messages from you, senpai,
+voicecall5_6|make me really happy.
+voicecall5_7|So please keep
+voicecall5_8|sending me messages.
+voicecall5_9|Bye, then.
+voicecall6_1|Yes, this is Ibuki.
+voicecall6_2|I was just thinking...
+voicecall6_3|trading written words from far away,
+voicecall6_4|and trading voices too...
+voicecall6_5|phone calls...
+voicecall6_6|don't you think they're romantic?
+voicecall6_7|Huh?
+voicecall6_8|Maybe not?
+voicecall7_c_1|Yes?
+voicecall7_c_2|This is Ibuki.
+voicecall8_1|Ahem—
+voicecall8_2wav|Testing...
+voicecall8_3|Right now,
+voicecall8_4|the Command Center comms system is under inspection.
+voicecall8_5|Senpai,
+voicecall8_6|can you hear this?
+voicecall9_1|Senpai,
+voicecall9_2|quit staring at the camera
+voicecall9_3|and get some work done, okay?
+voicecall10_1|I knew it:
+voicecall10_2|sitting in front of this console
+voicecall10_3|really keeps me sharp.
+voicecall11_1|Video mode: no problems.
+voicecall11_2|System normal.
+voicecall12_1|A quiet day like today
+voicecall12_2|is pretty rare.
+voicecall13_1|Yes?
+voicecall13_2|What is it?
+voicecall14_1|You seem to be in a good mood today,
+voicecall14_2|senpai.
+voicecall15_1|Hey—
+voicecall15_2|we're on duty!
+voicecall15_3|Senpai!
+voicecall16_1|Touch sensor data received.
+voicecall16_2|No abnormalities.
+voicecall17_1|Please don't touch me
+voicecall17_2|there!
+voicecall18_1|Left arm damaged!
+voicecall18_2|Synchrograph inverted!
+voicecall18_3|The pulse is flowing backwards!
+voicecall18_4|It's no good!
+voicecall19_1|Yes?
+voicecall19_2|Oh—
+voicecall19_3|I'm in the middle of something right now,
+voicecall19_4|so please contact me again later.
+voicecall21_1|Synchrograph inverted!
+voicecall21_2|The pulse is flowing backwards!
+voicecall22_1|At a time like this...
+voicecall23_1|It's no good!
+voicecall23_3|It's completely out of control!
+voicecall25_1|Hello?
+voicecall25_2|Thanks for calling.
+voicecall25_3|I'm off duty today,
+voicecall25_4|so I'm relaxing at home.
+voicecall25_5|I was thinking of going shopping at the bookstore.
+voicecall25_6|Well then,
+voicecall25_7|call me again, okay?
+voicecall25_8|Bye.
+voicecall26_1|Yes?
+voicecall26_2|This is Ibuki.
+voicecall26_3|Senpai,
+voicecall26_4|shall we talk?
+voicecall27_1|Talking with you one-on-one, senpai...
+voicecall27_2|it's kind of
+voicecall27_3|embarrassing.
+voicecall28_1|You look sleepy.
+voicecall28_2|Aren't you tired?
+voicecall29_1|Do you have the day off too, senpai?
+voicecall30_1|If you stare at me like that,
+voicecall30_2|it's embarrassing.
+voicecall31_1|(humming)
+voicecall32_a|(giggles)
+voicecall32_b|(giggles)
+voicecall32_c|(giggles)
+voicecall33_1|If you touch it too much,
+voicecall33_2|the screen will get dirty.
+voicecall34_1|Mou—
+voicecall34_2|what is it?
+voicecall35_a|Ehehe.
+voicecall35_b|Ehehe.
+voicecall35_c|(giggles)
+voicecall36_1|Senpai,
+voicecall36_2|you're touching too much.
+voicecall37_1|Yes?
+voicecall37_2|Senpai!
