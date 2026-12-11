@@ -19,19 +19,28 @@ NERV Staff.
 
 ## Can I just install it?
 
-Yes — you do not need to build anything.
+Yes — you do not need to build anything, and you only need to install
+one app yourself.
 
-Each [GitHub release](https://github.com/x3cca/magi-home/releases) has
-one APK per app. You can download them from the release page and
-install them by hand, one by one.
+1. Download `MAGIHome.apk` from the latest
+   [GitHub release](https://github.com/x3cca/magi-home/releases),
+   install it, and make it your home app.
+2. A few seconds after it starts, the launcher notices which of its 18
+   companion apps (the widgets, NERV Staff and the memo pad) are
+   missing and offers to install them. Tap **Install**. If Android
+   asks, allow MAGI Home to install unknown apps; it carries on by
+   itself once you do.
+3. It downloads the newest copy of each app from this repository's
+   releases. Android asks you to confirm each one.
+4. When it is done, long-press the home screen to add the widgets, and
+   open NERV Staff once so its alarms work.
 
-If you would rather not keep track of 19 apps yourself, use
-[Obtainium](https://obtainium.imranr.dev/):
-
-1. Install Obtainium on your phone.
-2. Import this repository's `obtainium.json` file into it.
-3. Obtainium adds all 19 apps and keeps them updated from new
-   releases for you.
+The launcher only installs apps that are missing; it does not update
+them. To keep all 19 apps up to date, import `obtainium.json` (in this
+repository, and attached to each release) into
+[Obtainium](https://obtainium.imranr.dev/). It adds every app and
+fetches new releases for you. You can also do this instead of steps
+2–3: Obtainium installs all 19 apps itself.
 
 One Android rule is worth knowing before you start: an update is
 only accepted if it is signed with the same key as the copy already
