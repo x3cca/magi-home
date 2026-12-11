@@ -272,6 +272,8 @@ public class W {
     static abstract class Trade implements Choreographer.FrameCallback {
         final jp.co.evangelion.nervhome.Workspace ws; final boolean out; final long ms, t0 = SystemClock.uptimeMillis(); boolean over;
         static final float LEAD = .3f;
+        /** GL frames the page and its picture are both up when a swipe starts. The two are drawn by different threads, so an overlap guards against a gap; but they stack, and their panels are see-through, so an overlap looks darker. */
+        static int OVER = 1;
         volatile float t, seen; volatile int frames; int ends, ready; long last;
         volatile boolean shown;        // the live page has been drawn: the first time, its pictures take a while to load
         Trade(jp.co.evangelion.nervhome.Workspace ws, boolean out, long ms) {
@@ -304,7 +306,7 @@ public class W {
                 // a straight swap, the picture going up beneath the live page first: the two reach the screen at
                 // slightly different times, so cross-fading them while they move leaves ghosts
                 if (frames >= ready) fade = 1;
-                if (frames >= ready + 3 || now - t0 > 150) { finish(); return; }
+                if (frames >= ready + OVER || now - t0 > 150) { finish(); return; }
                 jp.co.evangelion.nervhome.selector.ScreenSelector s = W.gl(ws);
                 if (s != null) s.requestRender();
                 Choreographer.getInstance().postFrameCallback(this);
