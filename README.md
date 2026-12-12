@@ -226,6 +226,8 @@ Replace `CMD` with the command you want to run gently.
 This is an unofficial fan project, not affiliated with or endorsed
 by Sharp, khara, or NTT docomo.
 
+I got the original dump on baidu somewhere I forgot. There's a mirror [here](https://files.x3c.ca/shr/e1azewzqx94y/system.rar)
+
 The original apps in `apps/`, the code taken from them in
 `smali.r2/` and `w/`, their pictures, sounds, and voice lines, and
 the artwork redrawn from them all belong to their respective owners.
