@@ -1,6 +1,6 @@
 """Maya artwork x2 (Real-ESRGAN anime model on CPU) -> sr/out/<name>  (WebP inside a .png name; Android goes by content)"""
 import sys,os,io,re,glob,struct,zipfile,time
-sys.argv=[sys.argv[0],'vector','__none__']+sys.argv[1:]; sys.path[:0]=['vec','.']
+sys.argv=[sys.argv[0],'vector','__none__']+sys.argv[1:]; sys.path[:0]=['vec','build']
 import numpy as np, ncnn
 from PIL import Image
 import wbuild2 as B

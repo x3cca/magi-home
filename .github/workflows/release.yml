@@ -47,7 +47,7 @@ jobs:
           KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           export JAVA_HOME=$JAVA_HOME_21_X64 PATH=$JAVA_HOME_21_X64/bin:$PATH
-          python3 -m pip install --quiet --user --break-system-packages pillow   # nswide.py repaints some NERV Staff pictures
+          python3 -m pip install --quiet --user --break-system-packages pillow   # build/nswide.py repaints some NERV Staff pictures
           base64 -d <<<"$KEYSTORE" > port.jks; trap 'rm -f port.jks' EXIT
           ./build_all.sh "$V"
       - name: Check every app carries our key
@@ -59,7 +59,7 @@ jobs:
           NOTES: ${{ inputs.notes }}
         run: |
           if [ -n "$LAST" ]; then gh release download "$LAST" -p contents.json -O last.json; else : > last.json; fi
-          mapfile -t apps < <(python3 pick.py "$V" last.json)
+          mapfile -t apps < <(python3 scripts/release/pick.py "$V" last.json)
           if [ -z "${apps[0]:-}" ]; then echo "::notice::Nothing changed since $LAST, so no release was made."; exit 0; fi
           { [ -z "$NOTES" ] || printf '%s\n\n' "$NOTES"; echo "Changed apps:"; for f in "${apps[@]}"; do echo "- $(basename "$f" .apk)"; done; } > notes.md
           gh release create "$V" "${apps[@]}" dist/contents.json obtainium.json --target "$GITHUB_SHA" --title "$V" --notes-file notes.md

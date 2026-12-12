@@ -98,22 +98,24 @@ switch off, neither widget updates, even from cached weather.
 | Path | What it holds |
 | --- | --- |
 | `apps/` | Sharp's original APKs as shipped on the SH-06D |
-| `smali.r2/`, `patch3.py`, `patches.py`, `java/` | The launcher and the changes made to port it |
-| `w/`, `wbuild*.py`, `live.py`, `japps/` | The widgets and NERV Staff |
+| `smali.r2/`, `build/patch3.py`, `build/patches.py`, `java/` | The launcher and the changes made to port it |
+| `w/`, `build/wbuild*.py`, `build/live.py`, `japps/` | The widgets and NERV Staff |
 | `en/` | The English translation of NERV Staff, including the call subtitles in `en/calls.txt` |
 | `hires/`, `vec/`, `drawn/`, `sr/out/` | Sharper artwork redrawn from the originals |
 | `tools/` | The smali and baksmali tools; `tools/get.sh` downloads the rest |
-| `build_all.sh`, `ver.sh`, `sign.sh` | Build all 19 apps, stamp the version, and sign them |
-| `obtainium.json`, `obtainium.py`, `pick.py` | The full app list for Obtainium, and the changed-app selection used by releases |
+| `build_all.sh`, `build/ver.sh`, `build/sign.sh` | Build all 19 apps, stamp the version, and sign them |
+| `obtainium.json`, `scripts/release/obtainium.py`, `scripts/release/pick.py` | The full app list for Obtainium, and the changed-app selection used by releases |
 | `.github/workflows/release.yml`, `key.sha256` | The manual release workflow and the expected signing-certificate hash |
-| `env.sh.example`, `go.sh`, `wx.sh`, `mm.sh`, `run.sh`, `snap.sh`, `rec.sh`, `lean.sh` | On-phone development helpers (see below) |
+| `env.sh.example`, `scripts/phone/go.sh`, `scripts/phone/wx.sh`, `scripts/phone/mm.sh`, `scripts/phone/run.sh`, `scripts/phone/snap.sh`, `scripts/phone/rec.sh`, `lean.sh` | On-phone development helpers (see below) |
+| `scripts/experiments/`, `scripts/historical/` | One-off experiments from during the port, and historical one-shot edits already applied; kept for reference, not part of the supported build |
 
-Two further notes for anyone browsing: `survey.py` studies a
-firmware dump of the original phone, but that dump is not in this
-repository, so the script stands as a record rather than a runnable
-step; and various scripts without a header comment are one-off
-experiments from during the port, kept for reference and not part of
-the supported build.
+Two further notes for anyone browsing: `scripts/experiments/survey.py`
+studies a firmware dump of the original phone, but that dump is not in
+this repository, so the script stands as a record rather than a
+runnable step; and the scripts in `scripts/experiments/` and
+`scripts/historical/` are kept for reference and are not part of the
+supported build. Only `build_all.sh` and `lean.sh` (plus `env.sh.example`)
+remain as scripts at the repository root.
 
 ## Building it yourself
 
@@ -136,14 +138,14 @@ fetches the larger tools that do not belong in git — ecj, r8,
 uber-apk-signer, an `android.jar` for platform 34, and aapt2
 (extracted from Apktool) — verifying each download against its
 pinned SHA-256 hash, so a build fetches the same tools every time.
-The version stamped into the apps comes from `ver.sh`, which
+The version stamped into the apps comes from `build/ver.sh`, which
 defaults to the newest git tag so that hand-built apps install over
 released ones.
 
 ### Redrawing the artwork
 
 Most builds need nothing beyond the above. Regenerating the sharper
-artwork in `vec/`, `hires.py`, and `sr/` is the exception: it needs
+artwork in `vec/`, `build/hires.py`, and `sr/` is the exception: it needs
 a virtual environment named `venv/` with Pillow, numpy, scipy,
 fontTools, and potracer installed in it. (`build_all.sh` uses
 `venv/bin/python` when that environment exists.)
@@ -176,7 +178,7 @@ SHA-256 recorded in `key.sha256` — a mismatch aborts the release,
 so a fork signing with its own key must record its own hash there
 first.
 
-Finally, `pick.py` compares each built app against the previous
+Finally, `scripts/release/pick.py` compares each built app against the previous
 release's `contents.json` (hashing manifests and entries while
 ignoring version fields) and publishes only the apps that changed —
 which is why a release such as 1.3 can contain a single app, the
@@ -195,8 +197,11 @@ because it holds your phone's adb serial:
 3. Put your serial in `env.sh`.
 
 That file defines an `adbx` helper — adb already aimed at your
-phone — used by scripts including `go.sh`, `wx.sh`, `mm.sh`,
-`run.sh`, `snap.sh`, and `rec.sh`. Keep `env.sh`, `port.jks`, and
+phone — used by scripts including `scripts/phone/go.sh`,
+`scripts/phone/wx.sh`, `scripts/phone/mm.sh`, `scripts/phone/run.sh`,
+`scripts/phone/snap.sh`, and `scripts/phone/rec.sh` (each cds back to
+the repository root first, so `env.sh` and `nshots/` stay where they
+were). Keep `env.sh`, `port.jks`, and
 `.kspass` out of git; the repository's `.gitignore` already ignores
 them (and most phone-sourced files generally).
 
