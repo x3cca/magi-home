@@ -86,10 +86,15 @@ def smali(s):
 def build(f):
     b=os.path.basename(f)[:-4]; app=b.replace('-release',''); t='w/tmp'; shutil.rmtree(t,ignore_errors=True); shutil.copytree('w/'+b,t)
     n=0
+    needs_start=False
     for q in glob.glob(t+'/jp/**/*.smali',recursive=True):
         s=open(q).read(); z=live.fix(app,q,smali(s))
+        if 'Lport/KStart;->request' in z: needs_start=True
         if z!=s: n+=1; open(q,'w').write(z)
-    os.makedirs(t+'/port',exist_ok=True); [shutil.copy(x,t+'/port/') for x in glob.glob('asm/port/[TDK]*.smali')]
+    os.makedirs(t+'/port',exist_ok=True)
+    for x in glob.glob('asm/port/[TDK]*.smali'):
+        if not needs_start and x.endswith(('/KStart.smali','/KSetup.smali')): continue
+        shutil.copy(x,t+'/port/')
     subprocess.run(['java','-Xmx300m','-jar','tools/smali.jar','a','-j','1','-a','24','-o','w/classes.dex',t],check=True,stderr=subprocess.DEVNULL)
     z=zipfile.ZipFile(f); o=zipfile.ZipFile('%s/%s.apk'%(OUT,b),'w'); px=0
     global DRAW; DRAW=[255]

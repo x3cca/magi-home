@@ -36,6 +36,11 @@ for apk in names:
         if tag=='application': s+=' android:allowBackup="false"'
         out.append(s+'>')
         if tag=='manifest': out.append('<uses-sdk android:minSdkVersion="23" android:targetSdkVersion="25"/>')
+    if any(line.startswith('<service ') for line in out):
+        out.insert(out.index('</application>'), '<activity android:name="port.KSetup" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>')
+        if b.startswith('LocationReceiver'):
+            out.insert(1, '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>')
+        out.insert(out.index('</application>'), '<service android:name="port.KStart" android:permission="android.permission.BIND_JOB_SERVICE"/>')
     m='w/%s.xml'%b; open(m,'w').write('\n'.join(out))
     r=subprocess.run(['tools/prebuilt/linux/aapt2','link','--manifest',m,'-I',FW,'-o','w/m.apk']+wman.VER,capture_output=True,text=True)
     if r.returncode: print(b,r.stderr[:600]); continue

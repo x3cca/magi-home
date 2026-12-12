@@ -17,6 +17,15 @@ def keep(s):
 def fix(app,fn,s):
     s=keep(s)
     b=fn.split('/')[-1][:-6]
+    if b.endswith('Provider'):
+        s=re.sub(r'invoke-virtual (\{[vp]\d+, [vp]\d+\}), Landroid/content/Context;->startService\(Landroid/content/Intent;\)Landroid/content/ComponentName;',
+                 r'invoke-static \1, Lport/KStart;->request(Landroid/content/Context;Landroid/content/Intent;)V',s)
+        # Some providers immediately send their own service PendingIntent.
+        # Route just that update through the same gate, leaving click intents alone.
+        if 'Landroid/app/PendingIntent;->send()V' in s:
+            s,n=re.subn(r'invoke-static \{(p[01]), v\d+, v0, v\d+\}, Landroid/app/PendingIntent;->getService[^\n]+\s+move-result-object v0\s+(:try_start_\w+)\s+invoke-virtual \{v0\}, Landroid/app/PendingIntent;->send\(\)V',
+                        r'\2\n    invoke-static {\1, v0}, Lport/KStart;->request(Landroid/content/Context;Landroid/content/Intent;)V',s)
+            assert n==1 and 'Landroid/app/PendingIntent;->send()V' not in s,fn
     if app=='EvaStorageCounterWidget':
         e='Ljp/co/evangelion/storagecounter/e;'
         if b=='f':

@@ -73,6 +73,19 @@ An app signed with a different key (for example, one you built
 yourself) cannot update a release build, or vice versa — uninstall
 the old copy first, then install the new one.
 
+### Widget setup (development builds)
+
+If Android delays a new widget’s first update, the widget schedules a
+retry. Choose **Tap to start** to wake it yourself.
+
+Phone Number, Weather and Location are separate Android apps. Choose
+**Tap to set up** on each widget you want to use. Phone Number needs
+phone access to display your number on the home screen. Weather uses
+approximate location and sends coordinates rounded to a tenth of a
+degree to Open-Meteo. Location supports approximate or precise access.
+You can leave any of these permissions off. If Android stops asking,
+another tap opens the widget’s app settings.
+
 ## A tour of the repository
 
 | Path | What it holds |
