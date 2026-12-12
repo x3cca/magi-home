@@ -79,18 +79,32 @@ public class D {
             return m.getProviders(true).isEmpty();
         } catch (RuntimeException e) { return false; }
     }
-    /** A fix older than this is not current: never render or send it as one. */
+    /** A fix older than this is not current for the GPS readout: never render it as one. */
     static final long FRESH = 300000;
-    static boolean fresh(Location l) {
-        if (l == null) return false;
+    /** Weather sends only coordinates rounded to 0.1 degree and refreshes every
+        30 minutes, so a fix stays usable for the forecast for up to two hours.
+        This wider limit is for Weather alone; the GPS readout keeps FRESH. */
+    static final long SKY_FRESH = 7200000;
+    /** Age in ms by elapsed time when carried, else wall time; -1 when null or future-dated. */
+    static long age(Location l) {
+        if (l == null) return -1;
         long e = l.getElapsedRealtimeNanos();
         if (e > 0) {
-            long age = SystemClock.elapsedRealtimeNanos() - e;
-            return age >= 0 && age <= FRESH * 1000000L;
+            long d = SystemClock.elapsedRealtimeNanos() - e;
+            return d >= 0 ? d / 1000000L : -1;
         }
-        long age = System.currentTimeMillis() - l.getTime();
-        return age >= 0 && age <= FRESH;
+        long a = System.currentTimeMillis() - l.getTime();
+        return a >= 0 ? a : -1;
     }
+    static boolean fresh(Location l, long limit) {
+        long a = age(l);
+        return a >= 0 && a <= limit;
+    }
+    static boolean fresh(Location l) { return fresh(l, FRESH); }
+    /** Store an async fix only when it is current when it lands; each caller
+        then applies its own limit (FRESH for GPS, SKY_FRESH for Weather), so a
+        fix landed at one Weather tick is still consumable at the next ones. */
+    static void landed(Location l) { if (fresh(l) && (!fresh(got) || newer(l, got))) got = l; }
     /** True when l is strictly newer than o: elapsed time decides when both carry it, else wall time. */
     static boolean newer(Location l, Location o) {
         if (o == null) return true;
@@ -98,42 +112,65 @@ public class D {
         if (le > 0 && oe > 0 && le != oe) return le > oe;
         return l.getTime() > o.getTime();
     }
-    public static Location where(Context c) {
+    /** GPS readout fix: current within FRESH. */
+    public static Location where(Context c) { return locate(c, FRESH); }
+    /** Best fix within maxAge, or null. Past halfway through maxAge (or with
+        none) an async refresh is requested below while a usable fix is still
+        returned, so prefetching never loses the data already in hand. An async
+        fix lands in `got` and surfaces at the caller's next timer tick; a
+        30-minute Weather tick therefore consumes it while it is still within
+        SKY_FRESH, instead of finding it aged out under the GPS limit. */
+    static Location locate(Context c, long maxAge) {
         // Approximate access alone is enough; without any location permission,
-        // or with the master switch off, a cached fix may be indefinitely stale.
-        // Only a fresh fix is returned. When none is, an async request below
-        // may land in `got`; the caller's next retry/timer then surfaces it.
+        // or with the master switch off, a cached fix may be indefinitely stale
+        // and must neither be shown nor sent. Only a fix within maxAge returns.
         boolean fine = c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
         if (!fine && c.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED)
             return null;
         if (locationOff(c)) return null;
         final LocationManager m = (LocationManager) c.getSystemService("location");
         if (m == null) return null;
-        Location best = fresh(got) ? got : null;
+        Location best = fresh(got, maxAge) ? got : null;
         try {
             for (String p : m.getAllProviders()) try {
                 Location l = m.getLastKnownLocation(p);
-                if (fresh(l) && (best == null || l.getTime() > best.getTime())) best = l;
+                if (fresh(l, maxAge) && (best == null || l.getTime() > best.getTime())) best = l;
             } catch (RuntimeException e) {}
         } catch (RuntimeException e) {}
-        // A getAllProviders() failure keeps any fresh cached fix in `best`
+        // A getAllProviders() failure keeps any usable cached fix in `best`
         // and still falls through to the async request below.
         long now = SystemClock.elapsedRealtime();
-        // getCurrentLocation and getMainExecutor need API 30/28; the SDK
-        // check covers both. Below 30 only a fresh last-known fix surfaces.
+        // Halfway prefetch: for GPS that is 2.5 minutes into the 5-minute
+        // validity; for Weather, an hour into the two hours, well before the
+        // 30-minute ticks that consume the result would let it expire.
         // The gps provider needs precise access, so coarse-only never asks it.
-        if (best == null && Build.VERSION.SDK_INT >= 30 && now - asked > 120000) {
+        if ((best == null || age(best) > maxAge / 2) && now - asked > 120000) {
             asked = now;
             try {
                 List<String> on = m.getProviders(true);
-                for (String p : fine ? new String[]{"fused", "gps", "network"} : new String[]{"fused", "network"})
-                    if (on.contains(p)) try {
-                        m.getCurrentLocation(p, null, c.getMainExecutor(), new java.util.function.Consumer<Location>() {
-                            // Out-of-order callbacks: a fresh fix replaces `got` only
-                            // when `got` is not itself fresh, or the new fix is newer.
-                            public void accept(Location l) { if (fresh(l) && (!fresh(got) || newer(l, got))) got = l; }
-                        });
+                for (String p : fine ? new String[]{"fused", "gps", "network"} : new String[]{"fused", "network"}) {
+                    if (!on.contains(p)) continue;
+                    try {
+                        if (Build.VERSION.SDK_INT >= 30) {
+                            // getCurrentLocation and getMainExecutor need API 30/28;
+                            // the SDK check covers both.
+                            m.getCurrentLocation(p, null, c.getMainExecutor(), new java.util.function.Consumer<Location>() {
+                                public void accept(Location l) { landed(l); }
+                            });
+                        } else {
+                            // Pre-API30 fallback: one single update per provider,
+                            // delivered once and then unregistered by the system.
+                            // No Looper of the calling thread is assumed.
+                            m.requestSingleUpdate(p, new LocationListener() {
+                                public void onLocationChanged(Location l) { landed(l); }
+                                public void onStatusChanged(String provider, int status, Bundle extras) {}
+                                public void onProviderEnabled(String provider) {}
+                                public void onProviderDisabled(String provider) {}
+                                public void onFlushComplete() {}
+                            }, Looper.getMainLooper());
+                        }
                     } catch (RuntimeException e) {}
+                }
             } catch (RuntimeException e) {}
         }
         return best;
@@ -152,7 +189,8 @@ public class D {
     public static String feed(String u) { return u.replace("http:", "https:").replace("/feed/rss", "/feed/"); }
     // ---- weather ------------------------------------------------------
     static Location sky;
-    public static int area(Context c) { sky = where(c); return sky == null ? 0 : 1; }
+    /** Weather position: within SKY_FRESH, not the GPS readout's FRESH. */
+    public static int area(Context c) { sky = locate(c, SKY_FRESH); return sky == null ? 0 : 1; }
     static int code(int w) {           // WMO weather code -> the widget's own
         if (w <= 1) return 100;
         if (w == 2) return 101;
@@ -166,9 +204,10 @@ public class D {
     }
     /** Forecast in the format the original weather server used. Asks Open-Meteo, giving it the position only to the nearest 0.1 degree (about 10 km). */
     public static byte[] sky() {
-        // No (fresh) position: send nothing. This also covers the system
-        // Location switch being off, since where() then returns null.
-        if (!fresh(sky)) return null;
+        // No position within SKY_FRESH (the same age limit area() used):
+        // send nothing. This also covers the system Location switch being
+        // off, since locate() then returns null and area() clears sky.
+        if (!fresh(sky, SKY_FRESH)) return null;
         HttpURLConnection h = null;
         try {
             String at = String.format(Locale.US, "latitude=%.1f&longitude=%.1f", sky.getLatitude(), sky.getLongitude());
