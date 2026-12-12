@@ -9,16 +9,17 @@
 <uses-permission android:name="android.permission.VIBRATE"/>
 <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
 <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
-<application android:label="@0x7f08000c" android:icon="@android:drawable/sym_def_app_icon" android:name=".LauncherApplication" android:debuggable="false" android:allowBackup="false">
+<uses-permission android:name="android.permission.INTERNET"/>
+<application android:label="MAGI Home" android:icon="@android:drawable/sym_def_app_icon" android:name=".LauncherApplication" android:debuggable="false" android:allowBackup="false">
 <activity android:theme="@android:style/Theme" android:name=".Launcher" android:clearTaskOnLaunch="true" android:stateNotNeeded="true" android:launchMode="singleTask" android:windowSoftInputMode="stateHidden" android:exported="true">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
 </activity>
-<activity android:theme="@android:style/Theme.Dialog" android:label="@0x7f0800df" android:name=".CustomShirtcutActivity" android:exported="false"/>
+<activity android:theme="@android:style/Theme.Dialog" android:label="Custom shortcut" android:name=".CustomShirtcutActivity" android:exported="false"/>
 <receiver android:name=".InstallShortcutReceiver" android:exported="false"/>
 <receiver android:name=".UninstallShortcutReceiver" android:exported="false"/>
 <provider android:name=".LauncherProvider" android:authorities="jp.co.evangelion.nervhome.settings" android:exported="false"/>
-<activity android:label="@0x7f080117" android:name=".icons.DefaultIcons" android:exported="false"/>
-<activity android:label="@0x7f080118" android:name=".LicenseActivity" android:exported="false"/>
+<activity android:label="Select Icon" android:name=".icons.DefaultIcons" android:exported="false"/>
+<activity android:label="License Information" android:name=".LicenseActivity" android:exported="false"/>
 <service android:name="port.Ears" android:label="NERV music widget" android:exported="true" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"><intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter><meta-data android:name="android.service.notification.disabled_filter_types" android:value="conversations,alerting"/></service>
 </application>
 </manifest>

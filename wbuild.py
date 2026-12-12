@@ -3,7 +3,7 @@ sys.path.insert(0,os.getcwd())
 from xml.sax.saxutils import quoteattr
 import wman
 D='apps/'; FW='tools/prebuilt/android-framework.jar'
-PH={'icon':('@android:drawable/sym_def_app_icon',0x01080093),'theme':('@android:style/Theme',0x01030005),'resource':('@android:drawable/ic_menu_add',0x01080033)}
+PH={'icon':('@android:drawable/sym_def_app_icon',0x01080093),'theme':('@android:style/Theme',0x01030005),'resource':('@android:drawable/ic_menu_add',0x01080033),'label':('@android:string/untitled',0x0104000f)}
 DROP={'uses-library','uses-sdk','supports-screens','compatible-screens','supports-gl-texture'}
 OKATTR={'name','label','icon','theme','resource','value','permission','process','launchMode','screenOrientation','stateNotNeeded','clearTaskOnLaunch','authorities','configChanges','windowSoftInputMode','excludeFromRecents','noHistory','taskAffinity','scheme','host','mimeType','priority','enabled'}
 os.makedirs('w/un',exist_ok=True)
