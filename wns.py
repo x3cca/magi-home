@@ -12,7 +12,7 @@ t=re.sub(r'invoke-static/range \{([^}]*)\}, Lport/N',lambda m:'invoke-static {%s
 f='alarm/AlarmAlertScreen.smali'; ed(f,r'(    invoke-super \{p0, p1\}, Landroid/app/Activity;->onCreate\(Landroid/os/Bundle;\)V\n)',r'\1\n    invoke-static {p0}, Lport/N;->show(Landroid/app/Activity;)V\n')
 os.makedirs(P+'/port',exist_ok=True); shutil.copy('asm/port/N.smali',P+'/port/')
 import glob,live
-for x in glob.glob('asm/port/K*.smali'): shutil.copy(x,P+'/port/')
+for x in ['asm/port/K.smali'] + glob.glob('asm/port/K$*.smali'): shutil.copy(x,P+'/port/')
 f=B+'alarmservice/AlarmService.smali'; t=live.keep(open(f).read()); assert 'Lport/K' in t; open(f,'w').write(t)
 ed('NervStaffActivity.smali',r'sget-object v0, Landroid/os/Build;->MODEL:Ljava/lang/String;','const-string v0, "SH-06DNERV"')
 
