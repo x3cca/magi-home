@@ -1,5 +1,5 @@
 import zipfile,struct,sys,os
-# release.sh sets these to stamp a version into the apps
+# build_all.sh (via ver.sh) sets these to stamp a version into the apps
 VER=['--replace-version','--version-code',os.environ['VCODE'],'--version-name',os.environ['VNAME']] if os.environ.get('VNAME') else []
 def parse(path):
     d=zipfile.ZipFile(path).read('AndroidManifest.xml')

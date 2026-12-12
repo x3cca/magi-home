@@ -1,5 +1,5 @@
 import zipfile,struct,subprocess,sys,os
-W=os.path.dirname(os.path.abspath(__file__)); VER=['--replace-version','--version-code',os.environ['VCODE'],'--version-name',os.environ['VNAME']] if os.environ.get('VNAME') else []   # release.sh sets these
+W=os.path.dirname(os.path.abspath(__file__)); VER=['--replace-version','--version-code',os.environ['VCODE'],'--version-name',os.environ['VNAME']] if os.environ.get('VNAME') else []   # build_all.sh (via ver.sh) sets these
 r=lambda *a: subprocess.run(a,check=True,cwd=W)
 r('tools/prebuilt/linux/aapt2','link','--manifest','AndroidManifest.xml','-I','tools/prebuilt/android-framework.jar','-o','man.apk',*VER)
 m=zipfile.ZipFile(W+'/man.apk').read('AndroidManifest.xml')

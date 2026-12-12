@@ -1,5 +1,5 @@
 #!/bin/bash
-# snap.sh NAME : screenshot of whichever display is active, only while the NERV launcher is in front
+# snapw.sh NAME : screenshot of whichever display is active, only while a NERV wallpaper app is in front
 cd "$(dirname "$0")"; . ./env.sh
 front(){ adbx shell dumpsys window | grep mCurrentFocus | grep -q nervwallpaper; }
 port=1; adbx shell dumpsys device_state | grep mCommittedState | grep -q OPENED && port=0
