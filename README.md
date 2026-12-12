@@ -50,14 +50,18 @@ Please expect a few edges:
 
 1. Install [Obtainium](https://obtainium.imranr.dev/) and tap the button
    above on your phone. Confirm the import of all 19 apps.
-2. In Obtainium, select the MAGI Home apps you want and tap **Install**.
-   Allow Obtainium to install apps and confirm Android’s prompts.
-3. Set MAGI Home as your default home app. Long-press the home screen to
+2. On Obtainium’s **Apps** screen, tap **Update** beside **Install/update
+   apps**. In the list that opens, select the apps you want under
+   **Non-installed apps**. If you also track other projects, check the
+   selection before tapping **Continue**.
+3. Allow Obtainium to install apps and confirm Android’s prompts. The
+   app icons appear as the APKs are installed.
+4. Set MAGI Home as your default home app. Long-press the home screen to
    add widgets and open NERV Staff once to initialise its alarms.
 
 Obtainium tracks each app separately and looks back through older
 releases for the newest copy of each APK. You can also import
-[`obtainium.json`](obtainium.json) from a file if the button doesn't open.
+[`obtainium.json`](https://github.com/x3cca/magi-home/releases/latest/download/obtainium.json) from a file if the button doesn't open.
 
 For manual installation, download `MAGIHome.apk` and any widgets you
 want from [Releases](https://github.com/x3cca/magi-home/releases).
