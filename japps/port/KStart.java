@@ -1,5 +1,7 @@
 package port;
 
+import android.app.AlarmManager;
+import android.app.PendingIntent;
 import android.app.job.*;
 import android.appwidget.*;
 import android.content.*;
@@ -7,9 +9,20 @@ import android.os.PersistableBundle;
 import android.util.Log;
 
 /** A freshly installed widget can receive its first update before Android
- * moves it out of the never-used standby bucket. Retry when eligible. */
+ *  moves it out of the never-used standby bucket. Retry when eligible. */
 public final class KStart extends JobService {
     private static final int JOB = 701;
+    private static final int MAX_TRIES = 3;
+    private static final String LOCATION_PKG = "jp.co.evangelion.locationreceiver";
+    private static final String WEATHER_PKG = "jp.co.evangelion.evaweather";
+    private static final String LOCATION_UPDATE =
+            "jp.co.evangelion.locationreceiver.LocationReceiverService.MY_UPDATE_ACTION";
+    private static final String WEATHER_UPDATE =
+            "jp.co.evangelion.evaweather.EvaWeatherService.MY_UPDATE_ACTION";
+    private static final String LOCATION_ALARM =
+            "jp.co.evangelion.locationreceiver.LocationReceiverService.MY_ALARM_ACTION";
+    private static final String WEATHER_ALARM =
+            "jp.co.evangelion.evaweather.EvaWeatherService.MY_ALARM_ACTION";
 
     private static boolean start(Context c, Intent intent) {
         try {
@@ -29,28 +42,85 @@ public final class KStart extends JobService {
         return null;
     }
 
+    private static boolean isLocationWidget(Context c, Intent intent) {
+        String pkg = c.getPackageName();
+        if (!LOCATION_PKG.equals(pkg) && !WEATHER_PKG.equals(pkg)) return false;
+        ComponentName component = intent.getComponent();
+        return component == null || pkg.equals(component.getPackageName());
+    }
+
+    /** Provider onEnabled starts Location/Weather with a null action, which
+     *  the services treat as register-only: no update and no alarm timer.
+     *  Give the prompt retry (and any retry job) the update action. */
+    static void normalize(Context c, Intent intent) {
+        if (intent == null || intent.getAction() != null || !isLocationWidget(c, intent)) return;
+        intent.setAction(LOCATION_PKG.equals(c.getPackageName()) ? LOCATION_UPDATE : WEATHER_UPDATE);
+    }
+
+    private static String alarmAction(Context c, Intent intent) {
+        String action = intent.getAction();
+        if (action != null && action.endsWith("MY_UPDATE_ACTION"))
+            return action.substring(0, action.length() - "MY_UPDATE_ACTION".length()) + "MY_ALARM_ACTION";
+        if (action != null && action.endsWith("MY_ALARM_ACTION")) return action;
+        return LOCATION_PKG.equals(c.getPackageName()) ? LOCATION_ALARM : WEATHER_ALARM;
+    }
+
+    /** Stop a Location/Weather service left running before setup was revoked
+     *  or its widget went away, and cancel its alarm timer directly: with no
+     *  bound widget there is no prompt to show, and onDestroy may never run
+     *  (the providers kill the process on teardown). */
+    private static void stopTimer(Context c, Intent intent) {
+        if (!isLocationWidget(c, intent) || intent.getComponent() == null) return;
+        try { c.stopService(new Intent(intent)); } catch (RuntimeException ignored) {}
+        try {
+            Intent alarm = new Intent();
+            alarm.setComponent(intent.getComponent());
+            alarm.setAction(alarmAction(c, intent));
+            PendingIntent pending = PendingIntent.getService(c, 0, alarm, 0);
+            AlarmManager alarms = (AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
+            if (alarms != null) alarms.cancel(pending);
+        } catch (RuntimeException ignored) {}
+    }
+
+    private static void schedule(Context c, Intent intent, int tries) {
+        JobScheduler jobs = (JobScheduler)c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+        PersistableBundle extras = new PersistableBundle();
+        extras.putString("intent", intent.toUri(0));
+        extras.putInt("tries", tries);
+        // One service per package. Coalesce onEnabled and onUpdate.
+        JobInfo.Builder builder = new JobInfo.Builder(JOB, new ComponentName(c, KStart.class))
+            .setExtras(extras);
+        if (tries == 0) builder.setOverrideDeadline(0);
+        else builder.setMinimumLatency(15000).setOverrideDeadline(60000);
+        if (jobs.schedule(builder.build()) != JobScheduler.RESULT_SUCCESS)
+            Log.w("port.KStart", "Could not schedule " + intent.getComponent());
+    }
+
     public static void request(Context c, Intent intent) {
+        normalize(c, intent);
+        JobScheduler jobs = (JobScheduler)c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
         if (KSetup.needsSetup(c)) {
+            // Permission is checked first: a service kept alive before the
+            // permission was revoked must not keep its timer running.
+            jobs.cancel(JOB);
+            stopTimer(c, intent);
             ComponentName provider = boundProvider(c);
             if (provider != null) KSetup.show(c, intent, provider, KSetup.setupKind(c));
+            // No bound widget yet (onEnabled can precede binding): retry
+            // briefly instead of dropping the prompt on the floor.
+            else schedule(c, intent, 0);
             return;
         }
-        JobScheduler jobs = (JobScheduler)c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
         if (start(c, intent)) {
             jobs.cancel(JOB);
             return;
         }
         if (K.on != null) return;
         ComponentName provider = boundProvider(c);
-        if (provider == null) return;
-        KSetup.show(c, intent, provider, 0);
-        PersistableBundle extras = new PersistableBundle();
-        extras.putString("intent", intent.toUri(0));
-        // One service per package. Coalesce onEnabled and onUpdate.
-        JobInfo job = new JobInfo.Builder(JOB, new ComponentName(c, KStart.class))
-            .setExtras(extras).setOverrideDeadline(0).build();
-        if (jobs.schedule(job) != JobScheduler.RESULT_SUCCESS)
-            Log.w("port.KStart", "Could not schedule " + intent.getComponent());
+        if (provider != null) KSetup.show(c, intent, provider, 0);
+        // Schedule even with no bound provider yet: the retry job rechecks
+        // binding, and onUpdate will re-request if binding wins the race.
+        schedule(c, intent, 0);
     }
 
     public boolean onStartJob(JobParameters params) {
@@ -58,11 +128,24 @@ public final class KStart extends JobService {
             Intent intent = Intent.parseUri(params.getExtras().getString("intent"), 0);
             if (intent.getComponent() == null ||
                 !getPackageName().equals(intent.getComponent().getPackageName())) return false;
+            normalize(this, intent);
+            int tries = params.getExtras().getInt("tries", 0);
             ComponentName provider = boundProvider(this);
-            if (provider == null || K.on != null) return false;
+            // Recheck setup before the K.on early return: a service kept
+            // alive before its permission was revoked is running, but its
+            // next update must show the prompt and stop its timer instead.
             if (KSetup.needsSetup(this)) {
-                KSetup.show(this, intent, provider, KSetup.setupKind(this));
-            } else if (!start(this, intent)) {
+                stopTimer(this, intent);
+                if (provider != null) KSetup.show(this, intent, provider, KSetup.setupKind(this));
+                else if (tries < MAX_TRIES) schedule(this, intent, tries + 1);
+                return false;
+            }
+            if (K.on != null) return false;
+            if (provider == null) {
+                if (tries < MAX_TRIES) schedule(this, intent, tries + 1);
+                return false;
+            }
+            if (!start(this, intent)) {
                 jobFinished(params, true);
                 return true;
             }
