@@ -277,6 +277,9 @@ b.t+='''
 '''; b.save()
 # --- long press on the right-hand page: make it the current page first
 l=F('Launcher')
+# Use the same grid as CellLayout.onMeasure instead of the stock square widget_size.
+l.sub('invoke-virtual {v1, v4, v3}, '+N+'CellLayout;->a(II)[I',
+      'invoke-static {v1, v11, v4, v3}, Lport/W;->widgetSpan(Landroid/view/View;Landroid/appwidget/AppWidgetProviderInfo;II)[I')
 l.sub('''    invoke-direct {p0, v0}, %sLauncher;->b(%si;)V
 '''%(N,N),'''    instance-of v2, p1, {N}CellLayout;
 

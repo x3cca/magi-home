@@ -78,6 +78,23 @@ public class W {
 
     // ---- widgets -----------------------------------------------------
     static float dp() { return Resources.getSystem().getDisplayMetrics().density; }
+    /** Convert provider dimensions to the footprint used for vacancy checks and storage. */
+    public static int[] widgetSpan(View page, AppWidgetProviderInfo info, int paddedW, int paddedH) {
+        float density = page.getResources().getDisplayMetrics().density;
+        if (info.provider.getPackageName().startsWith("jp.co.evangelion.")) {
+            // Bundled providers encode columns as 70n - 8 dp and rows as 73m - 9 dp.
+            // Their host removes Android padding and scales the art to the chosen cells.
+            return new int[] { Math.max(1, Math.round((info.minWidth / density + 8) / 70)),
+                               Math.max(1, Math.round((info.minHeight / density + 9) / 73)) };
+        }
+        // Before the first measure, fall back to the original launcher's 80dp pitch.
+        return new int[] { span(paddedW, cw, density), span(paddedH, ch, density) };
+    }
+
+    static int span(int pixels, int pitch, float density) {
+        return Math.max(1, (int) Math.ceil(pixels / (pitch > 0 ? (double) pitch : 80 * density)));
+    }
+
     /** Size an EVA widget was designed at (px) as w<<32|h, or 0 if this is some other widget. */
     public static long design(AppWidgetHostView v, int w, int h) {
         AppWidgetProviderInfo i = v.getAppWidgetInfo();
