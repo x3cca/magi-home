@@ -32,7 +32,7 @@ public final class SwipeQueue implements Runnable {
             int slop = ViewConfiguration.get(ws.getContext()).getScaledTouchSlop();
             if (single && Math.abs(dx) > Math.max(2 * slop, Math.abs(dy))) {
                 pending.addLast(dx < 0 ? 1 : -1);
-                if (pending.size() == 1) ws.postOnAnimation(this);
+                if (pending.size() == 1) run();
             }
         }
         return true;
@@ -43,7 +43,10 @@ public final class SwipeQueue implements Runnable {
             pending.clear();
             return;
         }
-        // The scroller commits K independently of the GL animation and landing fade.
+        // Finish the incoming fade before starting another turn. Its completion
+        // clears the workspace lock, so it must run before the new turn takes it.
+        W.Trade landing = W.trade;
+        if (landing != null && !landing.out && landing.ws == ws) landing.finish();
         if (ws.portStep(pending.getFirst())) pending.removeFirst();
         if (!pending.isEmpty()) ws.postOnAnimation(this);
     }

@@ -36,7 +36,7 @@ public class PortAnim {
         int k = from - to;
         if (Math.abs(k) > 3) k = (int) (Math.signum(k) * -1f * (7 % k));
         final float total = k * 51.42857f - start;
-        final int ms = 400;
+        final int ms = 245;
         // carry on at the speed the finger left it turning
         final float go = Math.abs(total) < 0.01f ? 0 : Math.max(.7f, Math.min(3, port.W.speed() * ms / total));
         run(Math.abs(total) < 0.01f ? 1 : ms, new Step() {

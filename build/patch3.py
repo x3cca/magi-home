@@ -11,6 +11,9 @@ class F:
     def save(s): open(s.p,'w').write(s.t)
 # --- Workspace
 w=F('Workspace')
+# Commit the scroll position just before PortAnim finishes the visible turn.
+for duration in ('0x1c2', '0x190'):
+    w.sub('    const/16 v3, '+duration+'\n','    const/16 v3, 0xd2\n',1,'.method private a(IZ)V')
 w.sub('invoke-virtual {p0}, Landroid/view/View;->getWidth()I','invoke-static {p0}, Lport/W;->pw(Landroid/view/View;)I',10)
 m='.method protected onMeasure(II)V'
 w.sub('    invoke-super {p0, p1, p2}, Landroid/view/View;->onMeasure(II)V\n','''    invoke-super {p0, p1, p2}, Landroid/view/View;->onMeasure(II)V
