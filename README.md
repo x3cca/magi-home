@@ -73,7 +73,7 @@ An app signed with a different key (for example, one you built
 yourself) cannot update a release build, or vice versa — uninstall
 the old copy first, then install the new one.
 
-### Widget setup (development builds)
+### Widget setup (1.5 and later)
 
 If Android delays a new widget’s first update, the widget schedules a
 retry. Choose **Tap to start** to wake it yourself.
