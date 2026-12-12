@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install MAGI Home</title>
+<style>
+body{background:#101719;color:#f6f1dd;font:1.1rem/1.5 system-ui;margin:12vh auto;padding:0 6%;max-width:32rem}
+a{color:#94e4da}#open{display:inline-block;background:#fead54;color:#101719;text-decoration:none;font-weight:bold;padding:.8rem 1.2rem;border-radius:.4rem}
+#open[hidden]{display:none}
+</style>
+<h1>Install MAGI Home</h1>
+<p>Confirm the import in Obtainium to add MAGI Home, its 17 widgets and NERV Staff. Then choose which apps to install.</p>
+<a id="open" hidden>Open 19 apps in Obtainium</a>
+<p>If nothing opens, <a href="https://obtainium.imranr.dev/">get Obtainium</a> or <a href="obtainium.json" download>download the import file</a> and select it in Obtainium’s Import/Export screen.</p>
+<a href="https://github.com/x3cca/magi-home">Back to the project</a>
+<script>
+async function start() {
+  const response = await fetch('obtainium.json');
+  if (!response.ok) return;
+  const {apps} = await response.json();
+  const link = document.getElementById('open');
+  link.href = 'obtainium://apps/' + encodeURIComponent(JSON.stringify(apps));
+  link.hidden = false;
+  location.href = link.href;
+}
+start();
+</script>
+</html>

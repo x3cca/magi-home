@@ -1,0 +1,194 @@
+{
+ "apps": [
+  {
+   "id": "jp.co.evangelion.nervhome",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "MAGI Home (launcher)",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^MAGIHome\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"MAGI Home (launcher)\"}",
+   "allowIdChange": false,
+   "pinned": false
+  },
+  {
+   "id": "jp.co.evangelion.nervagentapps",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "NERV Staff",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^NervStaff\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"NERV Staff\"}",
+   "allowIdChange": false,
+   "pinned": false
+  },
+  {
+   "id": "jp.co.evangelion.memopad",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "MAGI Memo Pad",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^MemoPad\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"MAGI Memo Pad\"}",
+   "allowIdChange": false,
+   "pinned": false
+  },
+  {
+   "id": "jp.co.evangelion.analogclock",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "NERV Clock",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^AnalogClock\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"NERV Clock\"}",
+   "allowIdChange": false,
+   "pinned": false
+  },
+  {
+   "id": "jp.co.evangelion.digitalclock",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "NERV Date / Time",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^EvaDigitalClockWidget\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"NERV Date / Time\"}",
+   "allowIdChange": false,
+   "pinned": false
+  },
+  {
+   "id": "jp.co.evangelion.calendar",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "NERV Calendar",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^EvaCalendarWidget\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"NERV Calendar\"}",
+   "allowIdChange": false,
+   "pinned": false
+  },
+  {
+   "id": "jp.co.evangelion.batteryreceiver",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "NERV Battery",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^BatteryReceiver\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"NERV Battery\"}",
+   "allowIdChange": false,
+   "pinned": false
+  },
+  {
+   "id": "jp.co.evangelion.cpucounter",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "NERV CPU",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^EvaCPUWidget\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"NERV CPU\"}",
+   "allowIdChange": false,
+   "pinned": false
+  },
+  {
+   "id": "jp.co.evangelion.memorycounter",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "NERV Memory",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^EvaMemoryWidget\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"NERV Memory\"}",
+   "allowIdChange": false,
+   "pinned": false
+  },
+  {
+   "id": "jp.co.evangelion.storagecounter",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "NERV Storage",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^EvaStorageCounterWidget\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"NERV Storage\"}",
+   "allowIdChange": false,
+   "pinned": false
+  },
+  {
+   "id": "jp.co.evangelion.antennareceiver",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "NERV Antenna Level",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^EvaAntennaLevelWidget\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"NERV Antenna Level\"}",
+   "allowIdChange": false,
+   "pinned": false
+  },
+  {
+   "id": "jp.co.evangelion.earphonedetector",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "NERV Earphone",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^EvaDetectEarphoneWidget\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"NERV Earphone\"}",
+   "allowIdChange": false,
+   "pinned": false
+  },
+  {
+   "id": "jp.co.evangelion.usbdetector",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "NERV USB",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^EvaDetectUSBWidget\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"NERV USB\"}",
+   "allowIdChange": false,
+   "pinned": false
+  },
+  {
+   "id": "jp.co.evangelion.googletoolbar",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "NERV Google Search",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^EvaGoogle\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"NERV Google Search\"}",
+   "allowIdChange": false,
+   "pinned": false
+  },
+  {
+   "id": "jp.co.evangelion.evanewsreceiver",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "NERV News",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^EvaNewsReceiver\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"NERV News\"}",
+   "allowIdChange": false,
+   "pinned": false
+  },
+  {
+   "id": "jp.co.evangelion.evaweather",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "NERV Weather",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^EvaWeather\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"NERV Weather\"}",
+   "allowIdChange": false,
+   "pinned": false
+  },
+  {
+   "id": "jp.co.evangelion.locationreceiver",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "NERV Location",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^LocationReceiver\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"NERV Location\"}",
+   "allowIdChange": false,
+   "pinned": false
+  },
+  {
+   "id": "jp.co.evangelion.telephonenumber",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "NERV Phone Number",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^EvaUserPhoneNoWidget\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"NERV Phone Number\"}",
+   "allowIdChange": false,
+   "pinned": false
+  },
+  {
+   "id": "jp.co.evangelion.uniquenumber",
+   "url": "https://github.com/x3cca/magi-home",
+   "author": "x3cca",
+   "name": "MAGI Unique ID",
+   "preferredApkIndex": 0,
+   "additionalSettings": "{\"apkFilterRegEx\": \"^magiUniqueId\\\\.apk$\", \"versionDetection\": true, \"fallbackToOlderReleases\": true, \"appName\": \"MAGI Unique ID\"}",
+   "allowIdChange": false,
+   "pinned": false
+  }
+ ]
+}
