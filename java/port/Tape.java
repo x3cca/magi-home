@@ -17,7 +17,7 @@ public class Tape extends View implements Runnable {
     final TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     final AudioManager am; final MediaSessionManager sm;
     final Map<MediaSession.Token, MediaController> known = new HashMap<>();
-    MediaController mc; boolean playing; float angle; long last; int down = -1;
+    MediaController mc; boolean playing, needsSetup; float angle; long last; int down = -1;
     float sx = 1, sy = 1, ox, oy;
 
     public Tape(Context c) {
@@ -42,12 +42,13 @@ public class Tape extends View implements Runnable {
         removeCallbacks(this);
         if (!isAttachedToWindow() || getWindowVisibility() != VISIBLE) return;
         mc = null;
+        needsSetup = false;
         try {
             for (MediaController m : sm.getActiveSessions(new ComponentName(getContext(), Ears.class))) {
                 if (mc == null) mc = m;
                 if (on(m)) { mc = m; break; }
             }
-        } catch (SecurityException e) { }
+        } catch (SecurityException e) { needsSetup = true; }
         if (mc == null || !on(mc)) {
             List<MediaSession.Token> l; synchronized (Ears.players) { l = new ArrayList<>(Ears.players.values()); }
             known.keySet().retainAll(l);
@@ -102,7 +103,12 @@ public class Tape extends View implements Runnable {
         c.drawText(pos < 0 || dur <= 0 ? "--:--" : "-" + mmss(dur - pos), 255, 200, tp);
         im(c, "music_title_bg", 16, 224);
         tp.setTextAlign(Paint.Align.LEFT); tp.setTextSize(27); tp.setTextScaleX(0.6f);
+        if (needsSetup) {
+            tp.setColor(0xffffa650);
+            title = "TAP TO SET UP MUSIC";
+        }
         c.drawText(TextUtils.ellipsize(title.isEmpty() ? (playing ? "PLAYING" : "NO SIGNAL") : title, tp, 284, TextUtils.TruncateAt.END).toString(), 30, 255, tp);
+        tp.setColor(0xff84d904);
         im(c, down == 0 ? "e_pre_push" : "e_pre_normal", 14, 282);
         im(c, (playing ? "e_pause" : "e_play") + (down == 1 ? "_push" : "_normal"), 121.5f, 282);
         im(c, down == 2 ? "e_next_push" : "e_next_normal", 229, 282);
@@ -138,8 +144,15 @@ public class Tape extends View implements Runnable {
                     if (h == 0) t.skipToPrevious(); else if (h == 2) t.skipToNext(); else if (playing) t.pause(); else t.play();
                 } else key(h == 0 ? KeyEvent.KEYCODE_MEDIA_PREVIOUS : h == 2 ? KeyEvent.KEYCODE_MEDIA_NEXT : KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
                 postDelayed(this, 250);
-            } else if (h == 3 && mc == null) {
-                // tapping the empty title line opens the page where "now playing" access can be switched on
+            } else if (needsSetup) {
+                if (android.os.Build.VERSION.SDK_INT >= 30) {
+                    Intent detail = new Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                            .putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+                                    new ComponentName(getContext(), Ears.class).flattenToString());
+                    try { go(detail); return; } catch (ActivityNotFoundException ignored) { }
+                }
+                android.widget.Toast.makeText(getContext(), "Enable notification access for NERV music widget",
+                        android.widget.Toast.LENGTH_LONG).show();
                 go(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
             } else {
                 android.app.PendingIntent a = mc == null ? null : mc.getSessionActivity();
