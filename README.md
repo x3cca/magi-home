@@ -82,12 +82,16 @@ Phone Number, Weather and Location are separate Android apps. Choose
 **Tap to set up** on each widget you want to use. Phone Number needs
 phone access to display your number on the home screen. Weather uses
 approximate location and sends coordinates rounded to a tenth of a
-degree to Open-Meteo. Location supports approximate or precise access.
+degree to Open-Meteo; such a rounded position stays usable for the
+forecast for up to two hours. Location supports approximate or
+precise access and displays only a fix less than five minutes old.
 You can leave any of these permissions off. If Android stops asking,
-another tap opens the widget’s app settings. Location also needs
-Android’s Location switch on: with permission already granted, its
+another tap opens the widget’s app settings. Weather and Location
+also need Android’s Location switch on, separately from their app
+permissions: with permission already granted, the
 **Tap to turn on Location** prompt opens the Location settings, and
-the widget starts when you come back with Location on.
+the widget starts when you come back with Location on. With the
+switch off, neither widget updates, even from cached weather.
 
 ## A tour of the repository
 

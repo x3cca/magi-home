@@ -25,6 +25,16 @@ public final class KStart extends JobService {
             "jp.co.evangelion.evaweather.EvaWeatherService.MY_ALARM_ACTION";
 
     private static boolean start(Context c, Intent intent) {
+        // Location registers its screen/network receiver only on a
+        // null-action start, so an update start must register first or
+        // a cold start never creates that receiver in this process.
+        // Weather registers on every start, so it needs no extra start.
+        if (intent.getAction() != null && intent.getComponent() != null &&
+                LOCATION_PKG.equals(c.getPackageName()) && isLocationWidget(c, intent)) {
+            Intent register = new Intent(intent);
+            register.setAction(null);
+            try { c.startService(register); } catch (RuntimeException ignored) {}
+        }
         try {
             // For target SDK 25 Android can silently return null on denial.
             return c.startService(intent) != null;
@@ -51,10 +61,18 @@ public final class KStart extends JobService {
 
     /** Provider onEnabled starts Location/Weather with a null action, which
      *  the services treat as register-only: no update and no alarm timer.
-     *  Give the prompt retry (and any retry job) the update action. */
+     *  Only prompt and job retries get the update action, on a copy (or
+     *  on the intent this job itself parsed), so a normal null-action
+     *  start still only registers and updates are not duplicated. */
     static void normalize(Context c, Intent intent) {
         if (intent == null || intent.getAction() != null || !isLocationWidget(c, intent)) return;
         intent.setAction(LOCATION_PKG.equals(c.getPackageName()) ? LOCATION_UPDATE : WEATHER_UPDATE);
+    }
+
+    private static Intent normalizedCopy(Context c, Intent intent) {
+        Intent copy = new Intent(intent);
+        normalize(c, copy);
+        return copy;
     }
 
     private static String alarmAction(Context c, Intent intent) {
@@ -97,18 +115,18 @@ public final class KStart extends JobService {
     }
 
     public static void request(Context c, Intent intent) {
-        normalize(c, intent);
         JobScheduler jobs = (JobScheduler)c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
         if (KSetup.needsSetup(c)) {
             // Permission is checked first: a service kept alive before the
             // permission was revoked must not keep its timer running.
             jobs.cancel(JOB);
             stopTimer(c, intent);
+            Intent retry = normalizedCopy(c, intent);
             ComponentName provider = boundProvider(c);
-            if (provider != null) KSetup.show(c, intent, provider, KSetup.setupKind(c));
+            if (provider != null) KSetup.show(c, retry, provider, KSetup.setupKind(c));
             // No bound widget yet (onEnabled can precede binding): retry
             // briefly instead of dropping the prompt on the floor.
-            else schedule(c, intent, 0);
+            else schedule(c, retry, 0);
             return;
         }
         if (start(c, intent)) {
@@ -116,11 +134,12 @@ public final class KStart extends JobService {
             return;
         }
         if (K.on != null) return;
+        Intent retry = normalizedCopy(c, intent);
         ComponentName provider = boundProvider(c);
-        if (provider != null) KSetup.show(c, intent, provider, 0);
+        if (provider != null) KSetup.show(c, retry, provider, 0);
         // Schedule even with no bound provider yet: the retry job rechecks
         // binding, and onUpdate will re-request if binding wins the race.
-        schedule(c, intent, 0);
+        schedule(c, retry, 0);
     }
 
     public boolean onStartJob(JobParameters params) {
@@ -146,8 +165,10 @@ public final class KStart extends JobService {
                 return false;
             }
             if (!start(this, intent)) {
-                jobFinished(params, true);
-                return true;
+                // Bounded retry like the branches above: jobFinished(true)
+                // would let the system reschedule without a try limit.
+                if (tries < MAX_TRIES) schedule(this, intent, tries + 1);
+                return false;
             }
         } catch (java.net.URISyntaxException e) {
             Log.w("port.KStart", "Invalid widget service intent", e);
