@@ -47,6 +47,7 @@ jobs:
           KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           export JAVA_HOME=$JAVA_HOME_21_X64 PATH=$JAVA_HOME_21_X64/bin:$PATH
+          python3 -m pip install --quiet --user --break-system-packages pillow   # nswide.py repaints some NERV Staff pictures
           base64 -d <<<"$KEYSTORE" > port.jks; trap 'rm -f port.jks' EXIT
           ./build_all.sh "$V"
       - name: Check every app carries our key
