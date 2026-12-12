@@ -21,6 +21,12 @@ There are 19 apps in all:
   MAGI Unique ID, and the memo pad;
 - NERV Staff.
 
+<p align="center">
+  <img src="png/magi-home-demo.gif" width="320" alt="MAGI Home rotates between two widget pages on a 3D globe and returns to the clock and system monitors.">
+  <br>
+  <em>Recorded on a Pixel 9 Pro Fold with sample widget data, including a fictional phone number, device ID and GPS position.</em>
+</p>
+
 ## Compatibility notes
 
 Development and testing have centred on a **Pixel 9 Pro Fold**,
