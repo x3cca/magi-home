@@ -11,6 +11,9 @@ class F:
     def save(s): open(s.p,'w').write(s.t)
 # --- Workspace
 w=F('Workspace')
+# Commit the scroll position just before PortAnim finishes the visible turn.
+for duration in ('0x1c2', '0x190'):
+    w.sub('    const/16 v3, '+duration+'\n','    const/16 v3, 0xd2\n',1,'.method private a(IZ)V')
 w.sub('invoke-virtual {p0}, Landroid/view/View;->getWidth()I','invoke-static {p0}, Lport/W;->pw(Landroid/view/View;)I',10)
 m='.method protected onMeasure(II)V'
 w.sub('    invoke-super {p0, p1, p2}, Landroid/view/View;->onMeasure(II)V\n','''    invoke-super {p0, p1, p2}, Landroid/view/View;->onMeasure(II)V
@@ -510,10 +513,39 @@ w.sub('''    :pswitch_4a
     iget v0, p0, %sWorkspace;->s:I
 '''%(N,N,N),1,'.method public onTouchEvent('); w.save()
 # --- ready the 3D scene as soon as the screen is touched
-a=F('Workspace'); a.t+='''
-.method public dispatchTouchEvent(Landroid/view/MotionEvent;)Z
-    .registers 3
+a=F('Workspace')
+a.sub('# instance fields', '# instance fields\n.field private swipes:Lport/PageTouch;')
+a.t+='''
+.method public final portResume(I)V
+    .registers 4
 
+    # The previous destination is the new origin, even before computeScroll commits it.
+    iget v0, p0, Ljp/co/evangelion/nervhome/Workspace;->k:I
+    iput v0, p0, Ljp/co/evangelion/nervhome/Workspace;->K:I
+    invoke-static {p0, v0, p1}, Lport/W;->turn(Landroid/view/View;II)I
+    move-result v0
+    const/4 v1, 0x1
+    invoke-direct {p0, v0, v1}, Ljp/co/evangelion/nervhome/Workspace;->a(IZ)V
+    return-void
+.end method
+
+.method public dispatchTouchEvent(Landroid/view/MotionEvent;)Z
+    .registers 4
+
+    iget-object v0, p0, Ljp/co/evangelion/nervhome/Workspace;->swipes:Lport/PageTouch;
+    if-nez v0, :ready
+    new-instance v0, Lport/PageTouch;
+    invoke-direct {v0, p0}, Lport/PageTouch;-><init>(Ljp/co/evangelion/nervhome/Workspace;)V
+    iput-object v0, p0, Ljp/co/evangelion/nervhome/Workspace;->swipes:Lport/PageTouch;
+
+    :ready
+    iget-boolean v1, p0, Ljp/co/evangelion/nervhome/Workspace;->L:Z
+    invoke-virtual {v0, p1, v1}, Lport/PageTouch;->touch(Landroid/view/MotionEvent;Z)Z
+    move-result v0
+    if-eqz v0, :normal
+    return v0
+
+    :normal
     invoke-static {p0, p1}, Lport/W;->down(Ljp/co/evangelion/nervhome/Workspace;Landroid/view/MotionEvent;)V
 
     invoke-super {p0, p1}, Landroid/view/ViewGroup;->dispatchTouchEvent(Landroid/view/MotionEvent;)Z
