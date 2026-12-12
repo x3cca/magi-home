@@ -376,6 +376,8 @@ s.sub('    add-int/2addr v0, v4\n','    invoke-static {v4, v0}, Lport/W;->spin(I
 s.sub('.method private a(IZ)V','.method public final a(IZ)V'); s.t=re.sub(r'invoke-direct (\{[^}]*\}, '+re.escape(N+'selector/ScreenSelector;->a(IZ)V')+')',r'invoke-virtual \1',s.t)
 s.save()
 si=F('selector/i'); si.sub('    invoke-virtual {v0, v1}, %sselector/ScreenSelector;->a(I)V\n'%N,'    invoke-static {v0, v1}, Lport/W;->land(%sselector/ScreenSelector;I)V\n'%N); si.save()
+# end of each 3D frame (W.end: the swipe's start waits for a frame showing the page's picture to be drawn)
+k=F('a/i'); k.sub('    :cond_4d\n    return-void\n','    :cond_4d\n    invoke-static {}, Lport/W;->end()V\n\n    return-void\n',within='.method public onDrawFrame'); k.save()
 # the long-press add menu: dark, in the launcher's colours (W.menu*)
 k=F('ak')
 k.sub('    invoke-direct {v0, v1}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V\n','    const/4 v2, 0x4\n\n    invoke-direct {v0, v1, v2}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;I)V\n',within='.method final a()Landroid/app/Dialog;')   # THEME_DEVICE_DEFAULT_DARK
@@ -464,6 +466,7 @@ g.sub('''    const/16 v1, 0x4100
 
 ''','',1,dm)
 g.sub('    const-string v1, "glUseProgram"\n','    iget-object v2, p0, %sa/i;->p:%sa/h;\n\n    iget-object v2, v2, %sa/h;->a:%sa/a;\n\n    iget-object v2, v2, %sa/a;->d:[F\n\n    invoke-static {v1, v2}, Lport/W;->begin(I[F)V\n\n    const-string v1, "glUseProgram"\n'%((N,)*5),1,dm)
+g.sub('    iget-object v1, v1, %sa/h;->e:[I\n'%N,'    iget-object v1, v1, %sa/h;->e:[I\n\n    invoke-static {v1}, Lport/W;->order([I)[I\n\n    move-result-object v1\n'%N,1,dm)   # cards away from the front go behind the globe (W.order)
 g.sub('    aget v3, v1, v0\n','    aget v3, v1, v0\n\n    invoke-static {v3}, Lport/W;->obj(I)Z\n\n    move-result v4\n\n    if-eqz v4, :cond_4a\n',1,dm)
 g.save()
 # card refresh also refreshes the neighbour that shows this page on its right half

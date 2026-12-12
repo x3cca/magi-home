@@ -82,6 +82,7 @@ public class PortAnim {
         if (spreads(p) && !hide) a += 28 * (float) Math.sin(Math.toRadians(a - cam));   // swing the side pages further back, inside the frame
         float far = Math.abs(((a - cam) % 360 + 540) % 360 - 180);
         port.W.lit[q] = hide ? 0 : 1 - 0.45f * Math.min(1, far / 60);
+        port.W.far[q] = hide ? 999 : far;
         return (a % 360 + 360) % 360;
     }
     /** Folded, the screen is too narrow to see pages spaced evenly round the wheel: bunch those that are away from the
@@ -94,9 +95,10 @@ public class PortAnim {
     static float bend(float s) { return s * (.2f + .8f * s * s); }
     /** Where the card of page p is seen once the wheel has turned: how far to the side (in scene units, at its resting distance), and how big. */
     public static float[] place(int p, float turn) {
-        float[] lit = port.W.lit.clone();
+        float[] lit = port.W.lit.clone(), far = port.W.far.clone();
         double off = Math.toRadians(card(p, p, turn, e.a) - (-STEP * p + turn));
         System.arraycopy(lit, 0, port.W.lit, 0, lit.length);
+        System.arraycopy(far, 0, port.W.far, 0, far.length);
         float n = near(p, turn, Math.min(Math.abs(turn) % STEP, STEP - Math.abs(turn) % STEP), e.a), R = port.W.R;
         float big = (float) (.48 / (R + .48 + .01 * Math.min(20, n) - R * Math.cos(off)));
         return new float[] {SIDE * (float) (R * Math.sin(off)) * big, big};

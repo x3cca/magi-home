@@ -195,6 +195,24 @@ public class W {
         GLES20.glClearColor(0, 0, 0, dim);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT | GLES20.GL_DEPTH_BUFFER_BIT);
     }
+    /** 3D thread, at the end of each frame: during a swipe's start, finish drawing a frame that shows the picture and count it. */
+    public static void end() {
+        Trade tr = trade;
+        if (tr != null && tr.out && !tr.over && tr.f0 >= 1) { GLES20.glFinish(); tr.up++; }
+    }
+    /** Each card's angle from the camera (degrees), set as the cards are placed. */
+    public static final float[] far = new float[7];
+    static int[] ord;
+    /** Draw order. The original drew the page cards last, so far ones covered the globe's nearer lines: draw the cards
+     *  away from the front first, behind the globe, and the one at the front (the page being seen) last, over it. */
+    public static int[] order(int[] e) {
+        if (ord == null || ord.length != e.length) ord = new int[e.length];
+        int n = 0;
+        for (int i : e) if (i >= 31 && i < 38 && far[i - 31] >= 26) ord[n++] = i;
+        for (int i : e) if (i < 31 || i >= 38) ord[n++] = i;
+        for (int i : e) if (i >= 31 && i < 38 && far[i - 31] < 26) ord[n++] = i;
+        return ord;
+    }
     public static boolean obj(int i) {
         boolean card = i >= 31;
         float l = card && i < 38 ? lit[i - 31] : 1f;
@@ -274,7 +292,8 @@ public class W {
         static final float LEAD = .3f;
         /** GL frames the page and its picture are both up when a swipe starts. The two are drawn by different threads, so an overlap guards against a gap; but they stack, and their panels are see-through, so an overlap looks darker. */
         static int OVER = 1;
-        volatile float t, seen; volatile int frames; int ends, ready; long last;
+        volatile float t, seen; volatile int frames, up; int ends, ready; long last;
+        float f0;   // the picture's fade this 3D frame was begun with
         volatile boolean shown;        // the live page has been drawn: the first time, its pictures take a while to load
         Trade(jp.co.evangelion.nervhome.Workspace ws, boolean out, long ms) {
             if (trade != null) trade.finish();
@@ -291,7 +310,7 @@ public class W {
         /** 3D thread, at the start of each frame. */
         void gl() {
             long n = SystemClock.uptimeMillis();
-            if (out) { frames++; return; }
+            if (out) { frames++; f0 = fade; return; }
             // don't get ahead of the live page if it stalls (its widgets all redraw when the minute changes), or neither would be showing
             if (shown && frames++ >= 2) t = Math.min(Math.min(1, seen + .2f), t + Math.min(.16f, (n - last) / (float) ms));
             last = n;
@@ -306,7 +325,9 @@ public class W {
                 // a straight swap, the picture going up beneath the live page first: the two reach the screen at
                 // slightly different times, so cross-fading them while they move leaves ghosts
                 if (frames >= ready) fade = 1;
-                if (frames >= ready + OVER || now - t0 > 150) { finish(); return; }
+                // hide the live page only once a 3D frame showing the picture has really been drawn: one that had only
+                // begun could reach the screen after the page had gone (on a slow frame), leaving neither for a frame
+                if (up >= OVER || now - t0 > 300) { finish(); return; }
                 jp.co.evangelion.nervhome.selector.ScreenSelector s = W.gl(ws);
                 if (s != null) s.requestRender();
                 Choreographer.getInstance().postFrameCallback(this);
