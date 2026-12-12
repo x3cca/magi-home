@@ -77,6 +77,14 @@ def fix(app,fn,s):
     if app=='LocationReceiver':
         p='Ljp/co/evangelion/locationreceiver/'
         if b=='LocationReceiverService':
+            # Old startGps(): getBestProvider + requestLocationUpdates("gps")
+            # throws SecurityException under approximate-only access and
+            # duplicates D.where's coarse-safe async fetch. Both callers
+            # (update incl. the connectivity receiver, and touch) ignore its
+            # result and read through i()/D.where, whose fresh-only null
+            # drives the existing 1s x10 retry and 60s alarm. h()/stopGps
+            # then no-ops because c is never set.
+            s=body(s,'private g()Z','    .registers 1\n    const/4 v0, 0x0\n    return v0\n')
             i=s.index('.method private i()%sc;'%p); j=s.index('.end method',i); t=s[i:j]
             t,n=re.subn(r'(    iget-object v1, p0, %sLocationReceiverService;->e:Ljava/lang/String;\n)'%p,r'    iget-object v1, p0, %sLocationReceiverService;->a:Landroid/content/Context;\n\n    invoke-static {v1}, Lport/D;->where(Landroid/content/Context;)Landroid/location/Location;\n\n    move-result-object v1\n\n    goto :port_have\n\n\1'%p,t,1); assert n
             k=t.rindex('    if-eqz v1, :cond_'); t=t[:k]+'    :port_have\n'+t[k:]; s=s[:i]+t+s[j:]

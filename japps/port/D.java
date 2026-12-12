@@ -79,27 +79,48 @@ public class D {
             return m.getProviders(true).isEmpty();
         } catch (RuntimeException e) { return false; }
     }
+    /** A fix older than this is not current: never render or send it as one. */
+    static final long FRESH = 300000;
+    static boolean fresh(Location l) {
+        if (l == null) return false;
+        long e = l.getElapsedRealtimeNanos();
+        if (e > 0) {
+            long age = SystemClock.elapsedRealtimeNanos() - e;
+            return age >= 0 && age <= FRESH * 1000000L;
+        }
+        long age = System.currentTimeMillis() - l.getTime();
+        return age >= 0 && age <= FRESH;
+    }
     public static Location where(Context c) {
         // Approximate access alone is enough; without any location permission,
         // or with the master switch off, a cached fix may be indefinitely stale.
-        if (c.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
-                c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
+        // Only a fresh fix is returned. When none is, an async request below
+        // may land in `got`; the caller's next retry/timer then surfaces it.
+        boolean fine = c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        if (!fine && c.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED)
             return null;
         if (locationOff(c)) return null;
-        Location best = got;
         final LocationManager m = (LocationManager) c.getSystemService("location");
+        if (m == null) return null;
+        Location best = fresh(got) ? got : null;
         for (String p : m.getAllProviders()) try {
             Location l = m.getLastKnownLocation(p);
-            if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+            if (fresh(l) && (best == null || l.getTime() > best.getTime())) best = l;
         } catch (RuntimeException e) {}
         long now = SystemClock.elapsedRealtime();
-        if ((best == null || System.currentTimeMillis() - best.getTime() > 300000) && now - asked > 120000) {
+        // getCurrentLocation and getMainExecutor need API 30/28; the SDK
+        // check covers both. Below 30 only a fresh last-known fix surfaces.
+        // The gps provider needs precise access, so coarse-only never asks it.
+        if (best == null && Build.VERSION.SDK_INT >= 30 && now - asked > 120000) {
             asked = now;
-            List<String> on = m.getProviders(true);
-            for (String p : new String[]{"fused", "gps", "network"}) if (on.contains(p)) try {
-                m.getCurrentLocation(p, null, c.getMainExecutor(), new java.util.function.Consumer<Location>() {
-                    public void accept(Location l) { if (l != null) got = l; }
-                });
+            try {
+                List<String> on = m.getProviders(true);
+                for (String p : fine ? new String[]{"fused", "gps", "network"} : new String[]{"fused", "network"})
+                    if (on.contains(p)) try {
+                        m.getCurrentLocation(p, null, c.getMainExecutor(), new java.util.function.Consumer<Location>() {
+                            public void accept(Location l) { if (fresh(l)) got = l; }
+                        });
+                    } catch (RuntimeException e) {}
             } catch (RuntimeException e) {}
         }
         return best;
@@ -132,6 +153,9 @@ public class D {
     }
     /** Forecast in the format the original weather server used. Asks Open-Meteo, giving it the position only to the nearest 0.1 degree (about 10 km). */
     public static byte[] sky() {
+        // No (fresh) position: send nothing. This also covers the system
+        // Location switch being off, since where() then returns null.
+        if (!fresh(sky)) return null;
         HttpURLConnection h = null;
         try {
             String at = String.format(Locale.US, "latitude=%.1f&longitude=%.1f", sky.getLatitude(), sky.getLongitude());
