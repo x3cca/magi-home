@@ -27,3 +27,25 @@ for l in APPS.split('\n'):
         additionalSettings=json.dumps(dict(apkFilterRegEx=r'^%s\.apk$'%f,versionDetection=True,fallbackToOlderReleases=True,appName=n)),allowIdChange=False,pinned=False))
 assert len(out)==19
 json.dump({'apps':out},open('obtainium.json','w'),indent=1)
+
+# Keep the multi-app link below 8 KiB for browsers and HTTP servers.
+# Omit default fields and duplicate names from the import file.
+from pathlib import Path
+from urllib.parse import quote
+def compact(obj):
+    return json.dumps(obj, separators=(',', ':'))
+
+apps = []
+for app in out:
+    entry = {key: app[key] for key in ('id', 'url', 'author', 'name')}
+    settings = json.loads(app['additionalSettings'])
+    del settings['appName']
+    entry['additionalSettings'] = compact(settings)
+    apps.append(entry)
+url = 'https://apps.obtainium.imranr.dev/redirect?r=obtainium://apps/' + quote(compact(apps), safe=':/,$')
+assert len(url) < 8000
+readme = Path('README.md')
+marker = '[install-all]: '
+body, sep, old = readme.read_text().partition(marker)
+assert sep and '\n' not in old.strip()
+readme.write_text(body + marker + url + '\n')
