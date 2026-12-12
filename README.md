@@ -11,3 +11,11 @@ The NERV home screen, its 17 widgets and the NERV Staff app from the 2012 Sharp 
 | `w/`, `wbuild*.py`, `live.py`, `japps/` | the widgets and NERV Staff |
 | `en/` | the English translation of NERV Staff |
 | `hires/`, `vec/`, `drawn/`, `sr/out/` | sharper artwork |
+
+## Installing
+
+Install `MAGIHome.apk` from the latest release and make it the home app. When it starts and some of its companion
+apps (the widgets, NERV Staff, the memo pad) are missing, it offers to install them: it downloads each one's newest
+copy from this repo's releases, and Android asks you to confirm each app. Afterwards, long-press the home screen to add
+widgets, and open NERV Staff once so its alarms work. To keep them all updated, `obtainium.json` (attached to each
+release) can be imported into Obtainium.
