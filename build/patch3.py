@@ -507,10 +507,47 @@ w.sub('''    :pswitch_4a
     iget v0, p0, %sWorkspace;->s:I
 '''%(N,N,N),1,'.method public onTouchEvent('); w.save()
 # --- ready the 3D scene as soon as the screen is touched
-a=F('Workspace'); a.t+='''
-.method public dispatchTouchEvent(Landroid/view/MotionEvent;)Z
-    .registers 3
+a=F('Workspace')
+a.sub('# instance fields', '# instance fields\n.field private swipes:Lport/SwipeQueue;')
+a.t+='''
+.method public final portStep(I)Z
+    .registers 4
 
+    iget-boolean v0, p0, Ljp/co/evangelion/nervhome/Workspace;->L:Z
+    if-nez v0, :wait
+    iget-boolean v0, p0, Ljp/co/evangelion/nervhome/Workspace;->l:Z
+    if-eqz v0, :wait
+
+    iget v0, p0, Ljp/co/evangelion/nervhome/Workspace;->K:I
+    invoke-static {p0, v0, p1}, Lport/W;->turn(Landroid/view/View;II)I
+    move-result v0
+    const/4 v1, 0x0
+    invoke-direct {p0, v0, v1}, Ljp/co/evangelion/nervhome/Workspace;->a(IZ)V
+    const/4 v0, 0x1
+    return v0
+
+    :wait
+    const/4 v0, 0x0
+    return v0
+.end method
+
+.method public dispatchTouchEvent(Landroid/view/MotionEvent;)Z
+    .registers 4
+
+    iget-object v0, p0, Ljp/co/evangelion/nervhome/Workspace;->swipes:Lport/SwipeQueue;
+    if-nez v0, :ready
+    new-instance v0, Lport/SwipeQueue;
+    invoke-direct {v0, p0}, Lport/SwipeQueue;-><init>(Ljp/co/evangelion/nervhome/Workspace;)V
+    iput-object v0, p0, Ljp/co/evangelion/nervhome/Workspace;->swipes:Lport/SwipeQueue;
+
+    :ready
+    iget-boolean v1, p0, Ljp/co/evangelion/nervhome/Workspace;->L:Z
+    invoke-virtual {v0, p1, v1}, Lport/SwipeQueue;->touch(Landroid/view/MotionEvent;Z)Z
+    move-result v0
+    if-eqz v0, :normal
+    return v0
+
+    :normal
     invoke-static {p0, p1}, Lport/W;->down(Ljp/co/evangelion/nervhome/Workspace;Landroid/view/MotionEvent;)V
 
     invoke-super {p0, p1}, Landroid/view/ViewGroup;->dispatchTouchEvent(Landroid/view/MotionEvent;)Z
