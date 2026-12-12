@@ -22,9 +22,13 @@ NERV Staff.
 Yes — you do not need to build anything, and you only need to install
 one app yourself.
 
-1. Download `MAGIHome.apk` from the latest
-   [GitHub release](https://github.com/x3cca/magi-home/releases),
-   install it, and make it your home app.
+[<img src="png/obtainium.png" width="180" alt="Install MAGI Home with Obtainium">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22jp.co.evangelion.nervhome%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fx3cca%2Fmagi-home%22%2C%22author%22%3A%22x3cca%22%2C%22name%22%3A%22MAGI%20Home%20%28launcher%29%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%20%5C%22%5EMAGIHome%5C%5C%5C%5C.apk%24%5C%22%2C%20%5C%22versionDetection%5C%22%3A%20true%2C%20%5C%22fallbackToOlderReleases%5C%22%3A%20true%2C%20%5C%22appName%5C%22%3A%20%5C%22MAGI%20Home%20%28launcher%29%5C%22%7D%22%2C%22allowIdChange%22%3Afalse%2C%22pinned%22%3Afalse%7D)
+
+1. On your phone, tap the button above to import just **MAGI Home**
+   into Obtainium. Confirm the import and install the launcher.
+   You can also download `MAGIHome.apk` directly from the
+   [GitHub releases](https://github.com/x3cca/magi-home/releases).
+   Once installed, make MAGI Home your home app.
 2. A few seconds after it starts, the launcher notices which of its 18
    companion apps (the widgets, NERV Staff and the memo pad) are
    missing and offers to install them. Tap **Install**. If Android

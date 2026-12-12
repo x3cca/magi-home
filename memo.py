@@ -1,7 +1,7 @@
 """New manifest (label, launcher entry) for the memo app, then the usual widget build with the new editor laid over the old class"""
 import wman,sys,os,re,struct,subprocess,zipfile,glob,shutil
 m=open('w/MemoPad-release.xml').read()
-m=m.replace('"@0x7f060001"','"MAGI Memo Pad"')
+m=re.sub(r'android:label="[^"]*"', 'android:label="MAGI Memo Pad"', m)
 m=m.replace('android:screenOrientation="portrait">','android:screenOrientation="unspecified" android:launchMode="singleTask" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">\n<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>')
 open('w/memo.xml','w').write(m)
 subprocess.run(['tools/prebuilt/linux/aapt2','link','--manifest','w/memo.xml','-I','tools/prebuilt/android-framework.jar','-o','w/m.apk']+wman.VER,check=True)
