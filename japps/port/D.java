@@ -91,6 +91,13 @@ public class D {
         long age = System.currentTimeMillis() - l.getTime();
         return age >= 0 && age <= FRESH;
     }
+    /** True when l is strictly newer than o: elapsed time decides when both carry it, else wall time. */
+    static boolean newer(Location l, Location o) {
+        if (o == null) return true;
+        long le = l.getElapsedRealtimeNanos(), oe = o.getElapsedRealtimeNanos();
+        if (le > 0 && oe > 0 && le != oe) return le > oe;
+        return l.getTime() > o.getTime();
+    }
     public static Location where(Context c) {
         // Approximate access alone is enough; without any location permission,
         // or with the master switch off, a cached fix may be indefinitely stale.
@@ -103,10 +110,14 @@ public class D {
         final LocationManager m = (LocationManager) c.getSystemService("location");
         if (m == null) return null;
         Location best = fresh(got) ? got : null;
-        for (String p : m.getAllProviders()) try {
-            Location l = m.getLastKnownLocation(p);
-            if (fresh(l) && (best == null || l.getTime() > best.getTime())) best = l;
+        try {
+            for (String p : m.getAllProviders()) try {
+                Location l = m.getLastKnownLocation(p);
+                if (fresh(l) && (best == null || l.getTime() > best.getTime())) best = l;
+            } catch (RuntimeException e) {}
         } catch (RuntimeException e) {}
+        // A getAllProviders() failure keeps any fresh cached fix in `best`
+        // and still falls through to the async request below.
         long now = SystemClock.elapsedRealtime();
         // getCurrentLocation and getMainExecutor need API 30/28; the SDK
         // check covers both. Below 30 only a fresh last-known fix surfaces.
@@ -118,7 +129,9 @@ public class D {
                 for (String p : fine ? new String[]{"fused", "gps", "network"} : new String[]{"fused", "network"})
                     if (on.contains(p)) try {
                         m.getCurrentLocation(p, null, c.getMainExecutor(), new java.util.function.Consumer<Location>() {
-                            public void accept(Location l) { if (fresh(l)) got = l; }
+                            // Out-of-order callbacks: a fresh fix replaces `got` only
+                            // when `got` is not itself fresh, or the new fix is newer.
+                            public void accept(Location l) { if (fresh(l) && (!fresh(got) || newer(l, got))) got = l; }
                         });
                     } catch (RuntimeException e) {}
             } catch (RuntimeException e) {}
