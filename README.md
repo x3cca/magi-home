@@ -84,7 +84,10 @@ phone access to display your number on the home screen. Weather uses
 approximate location and sends coordinates rounded to a tenth of a
 degree to Open-Meteo. Location supports approximate or precise access.
 You can leave any of these permissions off. If Android stops asking,
-another tap opens the widget’s app settings.
+another tap opens the widget’s app settings. Location also needs
+Android’s Location switch on: with permission already granted, its
+**Tap to turn on Location** prompt opens the Location settings, and
+the widget starts when you come back with Location on.
 
 ## A tour of the repository
 

@@ -14,8 +14,32 @@ def keep(s):
     s=put('onStartCommand(','keep')
     if '.method public onDestroy()V' in s: return put('onDestroy()','stop')
     return s+'\n.method public onDestroy()V\n    .registers 1\n\n    invoke-static {p0}, Lport/K;->stop(Landroid/app/Service;)V\n\n    invoke-super {p0}, Landroid/app/Service;->onDestroy()V\n\n    return-void\n.end method\n'
+def guard(s,cls,field,action):
+    """Block a service start before K.keep when setup is missing: show the
+    setup prompt, seed the context field onDestroy cleanup needs, and stop.
+    Stopping also cancels the old alarm via the existing onDestroy path."""
+    keep_line='    invoke-static/range {p0 .. p0}, Lport/K;->keep(Landroid/app/Service;)V\n'
+    assert s.count(keep_line)==1
+    code=('    const-class v0, %s;\n\n    const-string v1, "%s"\n\n    invoke-static {p0, v0, v1}, Lport/KAccess;->guard(Landroid/content/Context;Ljava/lang/Class;Ljava/lang/String;)Z\n\n    move-result v0\n\n    if-nez v0, :port_blocked\n\n    goto :port_go\n\n    :port_blocked\n    invoke-virtual {p0}, Landroid/content/ContextWrapper;->getApplicationContext()Landroid/content/Context;\n\n    move-result-object v0\n\n    iput-object v0, p0, %s;->%s:Landroid/content/Context;\n\n    invoke-virtual {p0}, Landroid/app/Service;->stopSelf()V\n\n    const/4 v0, 0x0\n\n    return v0\n\n    :port_go\n'%(cls,action,cls,field))
+    return s.replace(keep_line,code+keep_line,1)
+def guard_void(s,sig,cls,field,action):
+    """Same gate at a void update method the service's broadcast receiver
+    can call directly, bypassing onStartCommand."""
+    pat=r'(\.method %s\n    \.registers \d+\n)'%re.escape(sig)
+    code=('    const-class v0, %s;\n\n    const-string v1, "%s"\n\n    invoke-static {p0, v0, v1}, Lport/KAccess;->guard(Landroid/content/Context;Ljava/lang/Class;Ljava/lang/String;)Z\n\n    move-result v0\n\n    if-nez v0, :port_blocked2\n\n    goto :port_go2\n\n    :port_blocked2\n    invoke-virtual {p0}, Landroid/content/ContextWrapper;->getApplicationContext()Landroid/content/Context;\n\n    move-result-object v0\n\n    iput-object v0, p0, %s;->%s:Landroid/content/Context;\n\n    invoke-virtual {p0}, Landroid/app/Service;->stopSelf()V\n\n    return-void\n\n    :port_go2\n'%(cls,action,cls,field))
+    s,n=re.subn(pat,lambda m:m[1]+'\n'+code,s,count=1); assert n==1,sig; return s
 def fix(app,fn,s):
     s=keep(s)
+    b0=fn.split('/')[-1][:-6]
+    if app=='LocationReceiver' and b0=='LocationReceiverService':
+        lc='Ljp/co/evangelion/locationreceiver/LocationReceiverService'; la='jp.co.evangelion.locationreceiver.LocationReceiverService.MY_UPDATE_ACTION'
+        s=guard(s,lc,'a',la)
+        s=guard_void(s,'private d()V',lc,'a',la)   # updateAllViews, also called by its receiver
+        s=guard_void(s,'private e()V',lc,'a',la)   # error views, also called from onProviderDisabled
+    if app=='EvaWeather' and b0=='EvaWeatherService':
+        wc='Ljp/co/evangelion/evaweather/EvaWeatherService'; wa='jp.co.evangelion.evaweather.EvaWeatherService.MY_UPDATE_ACTION'
+        s=guard(s,wc,'c',wa)
+        s=guard_void(s,'private b()V',wc,'c',wa)   # update, also called by its receiver
     b=fn.split('/')[-1][:-6]
     if b.endswith('Provider'):
         s=re.sub(r'invoke-virtual (\{[vp]\d+, [vp]\d+\}), Landroid/content/Context;->startService\(Landroid/content/Intent;\)Landroid/content/ComponentName;',

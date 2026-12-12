@@ -1,6 +1,9 @@
 package port;
+import android.Manifest;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.location.*;
+import android.provider.Settings;
 import android.net.Uri;
 import android.os.*;
 import android.os.storage.*;
@@ -62,7 +65,27 @@ public class D {
     }
     // ---- location -----------------------------------------------------
     static Location got; static long asked = -1000000;
+    /** System Location master switch; isLocationEnabled on API 28+, older fallback. */
+    public static boolean locationOff(Context c) {
+        try {
+            LocationManager m = (LocationManager) c.getSystemService("location");
+            if (m == null) return false;
+            if (Build.VERSION.SDK_INT >= 28) return !m.isLocationEnabled();
+            try {
+                if (Settings.Secure.getInt(c.getContentResolver(), Settings.Secure.LOCATION_MODE,
+                        Settings.Secure.LOCATION_MODE_OFF) == Settings.Secure.LOCATION_MODE_OFF)
+                    return true;
+            } catch (RuntimeException e) {}
+            return m.getProviders(true).isEmpty();
+        } catch (RuntimeException e) { return false; }
+    }
     public static Location where(Context c) {
+        // Approximate access alone is enough; without any location permission,
+        // or with the master switch off, a cached fix may be indefinitely stale.
+        if (c.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
+                c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
+            return null;
+        if (locationOff(c)) return null;
         Location best = got;
         final LocationManager m = (LocationManager) c.getSystemService("location");
         for (String p : m.getAllProviders()) try {

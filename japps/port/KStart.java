@@ -32,7 +32,7 @@ public final class KStart extends JobService {
     public static void request(Context c, Intent intent) {
         if (KSetup.needsSetup(c)) {
             ComponentName provider = boundProvider(c);
-            if (provider != null) KSetup.show(c, intent, provider, true);
+            if (provider != null) KSetup.show(c, intent, provider, KSetup.setupKind(c));
             return;
         }
         JobScheduler jobs = (JobScheduler)c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
@@ -43,7 +43,7 @@ public final class KStart extends JobService {
         if (K.on != null) return;
         ComponentName provider = boundProvider(c);
         if (provider == null) return;
-        KSetup.show(c, intent, provider, false);
+        KSetup.show(c, intent, provider, 0);
         PersistableBundle extras = new PersistableBundle();
         extras.putString("intent", intent.toUri(0));
         // One service per package. Coalesce onEnabled and onUpdate.
@@ -61,7 +61,7 @@ public final class KStart extends JobService {
             ComponentName provider = boundProvider(this);
             if (provider == null || K.on != null) return false;
             if (KSetup.needsSetup(this)) {
-                KSetup.show(this, intent, provider, true);
+                KSetup.show(this, intent, provider, KSetup.setupKind(this));
             } else if (!start(this, intent)) {
                 jobFinished(params, true);
                 return true;

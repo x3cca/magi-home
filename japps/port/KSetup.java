@@ -26,15 +26,26 @@ public final class KSetup extends Activity {
         return c.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED ? null : permission;
     }
 
-    static boolean needsSetup(Context c) { return missing(c) != null; }
+    /** The GPS widget also needs the system Location master switch on,
+     *  separately from its app permission; otherwise it can only show a
+     *  stale last-known position. Weather does not gate on it. */
+    static boolean locationOff(Context c) {
+        return LOCATION.equals(c.getPackageName()) && D.locationOff(c);
+    }
 
-    static void show(Context c, Intent service, ComponentName provider, boolean permission) {
+    static boolean needsSetup(Context c) { return missing(c) != null || locationOff(c); }
+
+    /** 0 tap to start, 1 missing permission, 2 permission granted but
+     *  the system Location switch is off (distinct prompt). */
+    static int setupKind(Context c) { return missing(c) == null && locationOff(c) ? 2 : 1; }
+
+    static void show(Context c, Intent service, ComponentName provider, int kind) {
         String pkg = c.getPackageName();
         String label = PHONE.equals(pkg) ? "Phone number" : WEATHER.equals(pkg) ? "Weather" : "Location";
-        if (!permission) label = c.getApplicationInfo().loadLabel(c.getPackageManager()).toString();
+        if (kind == 0) label = c.getApplicationInfo().loadLabel(c.getPackageManager()).toString();
         RemoteViews views = new RemoteViews(pkg, android.R.layout.simple_list_item_1);
         int text = android.R.id.text1;
-        views.setTextViewText(text, (permission ? "Tap to set up" : "Tap to start") + "\n" + label);
+        views.setTextViewText(text, (kind == 0 ? "Tap to start" : kind == 2 ? "Tap to turn on Location" : "Tap to set up") + "\n" + label);
         views.setInt(text, "setMaxLines", 2);
         views.setTextColor(text, 0xffffa650);
         views.setInt(text, "setBackgroundColor", 0xff101719);
@@ -49,7 +60,14 @@ public final class KSetup extends Activity {
         super.onCreate(state);
         if (state != null) return;
         String permission = missing(this);
-        if (permission == null) { refresh(); return; }
+        if (permission == null) {
+            if (locationOff(this)) {
+                startActivityForResult(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS), 2);
+                return;
+            }
+            refresh();
+            return;
+        }
         if (getPreferences(0).getBoolean("denied", false) &&
                 !shouldShowRequestPermissionRationale(permission)) {
             startActivityForResult(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -74,9 +92,13 @@ public final class KSetup extends Activity {
 
     private void refresh() {
         Intent service = getIntent().getParcelableExtra("service");
-        if (missing(this) == null && service != null && service.getComponent() != null &&
+        if (service != null && service.getComponent() != null &&
                 getPackageName().equals(service.getComponent().getPackageName())) {
-            if (LOCATION.equals(getPackageName()) || WEATHER.equals(getPackageName())) D.where(this);
+            if (!needsSetup(this) &&
+                    (LOCATION.equals(getPackageName()) || WEATHER.equals(getPackageName())))
+                D.where(this);
+            // Still missing permission or, for Location, the system switch:
+            // request re-shows the tap prompt instead of starting the service.
             KStart.request(this, service);
         }
         finish();
