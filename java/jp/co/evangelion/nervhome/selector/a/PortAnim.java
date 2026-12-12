@@ -15,6 +15,7 @@ public class PortAnim {
         final long[] from = {SystemClock.uptimeMillis()}; 
         Choreographer.getInstance().postFrameCallback(new Choreographer.FrameCallback() {
             public void doFrame(long ns) {
+                if (s instanceof Turn && (s != turn || turn.held)) return;
                 float t = Math.max(0, SystemClock.uptimeMillis() - from[0]) / (float) ms;
                 if (t < 1) {
                     try { s.at(t); } catch (RuntimeException e) { t = 1; }
@@ -30,28 +31,85 @@ public class PortAnim {
 
     static boolean ui() { return Looper.myLooper() == Looper.getMainLooper(); }
 
-    /** Page turn. Returns false if the caller is not on the UI thread (the auto-rotate worker). */
-    public static boolean page(final d m, final int from, final int to, final float start, final e mode, final a cb) {
+    static final int TURN_MS = 245;
+    static Turn turn;
+    static final class Turn implements Step {
+        final d model;
+        final int from, to;
+        final float start, target, go;
+        final e mode;
+        final a cb;
+        boolean sorted, held;
+        float angle, anchor, speed;
+        long last;
+
+        Turn(d model, int from, int to, float start, e mode, a cb, float speed) {
+            this.model = model; this.from = from; this.to = to; this.mode = mode; this.cb = cb;
+            this.start = angle = start;
+            int k = from - to;
+            if (Math.abs(k) > 3) k -= Integer.signum(k) * 7;
+            target = k * STEP;
+            go = Math.abs(target - start) < .01f ? 0 : Math.max(.7f, Math.min(3, speed * TURN_MS / (target - start)));
+        }
+        void draw(float value) {
+            angle = value;
+            cb.a(model.a(from, angle, mode));
+        }
+        public void at(float t) {
+            if (!sorted && t > .5f) { sorted = true; model.b(to); }
+            float u = 1 - t;
+            draw(start + (target - start) * (go * t * u * u + t * t * (3 - 2 * t)));
+        }
+        public void end() {
+            turn = null;
+            model.b(to);
+            draw(target);
+            cb.a();
+        }
+        // Convert the current pose to degrees relative to the destination. Adjacent
+        // spreads can contain different numbers of pages, but occupy equal arcs.
+        float relative() {
+            float offset = angle / scale(from, angle) - target / scale(from, target);
+            return offset * scale(to, offset);
+        }
+    }
+
+    static int scale(int page, float angle) {
+        return port.W.steps(page, 7, angle < 0 ? 1 : -1);
+    }
+
+    public static boolean grab() {
+        if (turn == null || turn.mode != e.a) return false;
+        turn.held = true;
+        turn.anchor = turn.angle / scale(turn.from, turn.angle);
+        turn.last = SystemClock.uptimeMillis();
+        return true;
+    }
+
+    public static void drag(float degrees) {
+        Turn t = turn;
+        if (t == null || !t.held) return;
+        float pos = t.anchor + degrees;
+        float angle = pos * scale(t.from, pos);
+        long now = SystemClock.uptimeMillis(), dt = now - t.last;
+        if (dt > 0 && angle != t.angle) {
+            t.speed = dt > 80 ? 0 : (angle - t.angle) / dt;
+            t.last = now;
+        }
+        t.draw(angle);
+    }
+
+    /** Page turn. Returns false on the auto-rotate worker. */
+    public static boolean page(d m, int from, int to, float start, e mode, a cb) {
         if (!ui()) return false;
-        int k = from - to;
-        if (Math.abs(k) > 3) k = (int) (Math.signum(k) * -1f * (7 % k));
-        final float total = k * 51.42857f - start;
-        final int ms = 245;
-        // carry on at the speed the finger left it turning
-        final float go = Math.abs(total) < 0.01f ? 0 : Math.max(.7f, Math.min(3, port.W.speed() * ms / total));
-        run(Math.abs(total) < 0.01f ? 1 : ms, new Step() {
-            boolean sorted;
-            public void at(float t) {
-                if (!sorted && t > 0.5f) { sorted = true; m.b(to); }
-                float u = 1 - t;
-                cb.a(m.a(from, start + total * (go * t * u * u + t * t * (3 - 2 * t)), mode));
-            }
-            public void end() {
-                m.b(to);
-                cb.a(m.a(from, start + total, mode));
-                cb.a();
-            }
-        });
+        float speed = port.W.speed();
+        if (turn != null && turn.held && turn.model == m) {
+            start = turn.relative();
+            speed = SystemClock.uptimeMillis() - turn.last > 80 ? 0 :
+                    turn.speed * scale(from, start) / scale(turn.from, turn.angle);
+        }
+        turn = new Turn(m, from, to, start, mode, cb, speed);
+        run(Math.abs(turn.target - start) < .01f ? 1 : TURN_MS, turn);
         return true;
     }
 

@@ -511,41 +511,33 @@ w.sub('''    :pswitch_4a
 '''%(N,N,N),1,'.method public onTouchEvent('); w.save()
 # --- ready the 3D scene as soon as the screen is touched
 a=F('Workspace')
-a.sub('# instance fields', '# instance fields\n.field private swipes:Lport/SwipeQueue;')
+a.sub('# instance fields', '# instance fields\n.field private swipes:Lport/PageTouch;')
 a.t+='''
-.method public final portStep(I)Z
+.method public final portResume(I)V
     .registers 4
 
-    iget-boolean v0, p0, Ljp/co/evangelion/nervhome/Workspace;->L:Z
-    if-nez v0, :wait
-    iget-boolean v0, p0, Ljp/co/evangelion/nervhome/Workspace;->l:Z
-    if-eqz v0, :wait
-
-    iget v0, p0, Ljp/co/evangelion/nervhome/Workspace;->K:I
+    # The previous destination is the new origin, even before computeScroll commits it.
+    iget v0, p0, Ljp/co/evangelion/nervhome/Workspace;->k:I
+    iput v0, p0, Ljp/co/evangelion/nervhome/Workspace;->K:I
     invoke-static {p0, v0, p1}, Lport/W;->turn(Landroid/view/View;II)I
     move-result v0
-    const/4 v1, 0x0
+    const/4 v1, 0x1
     invoke-direct {p0, v0, v1}, Ljp/co/evangelion/nervhome/Workspace;->a(IZ)V
-    const/4 v0, 0x1
-    return v0
-
-    :wait
-    const/4 v0, 0x0
-    return v0
+    return-void
 .end method
 
 .method public dispatchTouchEvent(Landroid/view/MotionEvent;)Z
     .registers 4
 
-    iget-object v0, p0, Ljp/co/evangelion/nervhome/Workspace;->swipes:Lport/SwipeQueue;
+    iget-object v0, p0, Ljp/co/evangelion/nervhome/Workspace;->swipes:Lport/PageTouch;
     if-nez v0, :ready
-    new-instance v0, Lport/SwipeQueue;
-    invoke-direct {v0, p0}, Lport/SwipeQueue;-><init>(Ljp/co/evangelion/nervhome/Workspace;)V
-    iput-object v0, p0, Ljp/co/evangelion/nervhome/Workspace;->swipes:Lport/SwipeQueue;
+    new-instance v0, Lport/PageTouch;
+    invoke-direct {v0, p0}, Lport/PageTouch;-><init>(Ljp/co/evangelion/nervhome/Workspace;)V
+    iput-object v0, p0, Ljp/co/evangelion/nervhome/Workspace;->swipes:Lport/PageTouch;
 
     :ready
     iget-boolean v1, p0, Ljp/co/evangelion/nervhome/Workspace;->L:Z
-    invoke-virtual {v0, p1, v1}, Lport/SwipeQueue;->touch(Landroid/view/MotionEvent;Z)Z
+    invoke-virtual {v0, p1, v1}, Lport/PageTouch;->touch(Landroid/view/MotionEvent;Z)Z
     move-result v0
     if-eqz v0, :normal
     return v0
