@@ -330,7 +330,7 @@ l.sub('''    invoke-virtual {v0, v1}, %sselector/ScreenSelector;->c(I)V
 
     if-eqz v0, :cond_50
 '''.format(N=N),1,z); 
-l.sub('    invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V\n','    invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V\n\n    invoke-static {p0}, Lport/W;->create(Landroid/app/Activity;)V\n\n    invoke-static {p0}, Lport/Kit;->offer(Landroid/app/Activity;)V\n',1)
+l.sub('    invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V\n','    invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V\n\n    invoke-static {p0}, Lport/W;->create(Landroid/app/Activity;)V\n',1)
 l.sub('    invoke-virtual {v0, v1}, Landroid/view/View;->setBackgroundColor(I)V\n','    const/4 v1, 0x0\n\n    invoke-virtual {v0, v1}, Landroid/view/View;->setBackgroundColor(I)V\n',1)
 l.sub('.method public final i()V\n','.method public final i()V\n    .registers 4\n\n    iget-object v0, p0, %sLauncher;->k:%sWorkspace;\n\n    if-eqz v0, :port_go\n\n    iget-boolean v1, p0, %sLauncher;->Q:Z\n\n    if-nez v1, :port_go\n\n    invoke-virtual {v0}, %sWorkspace;->A()Z\n\n    move-result v1\n\n    if-eqz v1, :port_go\n\n    iget-object v1, p0, %sLauncher;->P:%sselector/StereoScreenSelector;\n\n    invoke-static {p0, v0, v1}, Lport/W;->world(%sLauncher;%sWorkspace;%sselector/ScreenSelector;)V\n\n    :port_go\n    return-void\n.end method\n\n.method public final portI()V\n'%((N,)*9))
 l.save()
